@@ -19,7 +19,7 @@ export function PedidoCard({ pedido, acimaDaDobra }: { pedido: PedidoResumo; aci
           {nomeDoPedido(pedido)} - {creditos(pedido.total)}
         </p>
         <span className="mt-[2px] text-[10px] text-muted-foreground transition-colors group-hover:text-foreground sm:text-[12px] lg:text-[13px]">
-          <span className="text-accent-text">{pedido.status} · </span>
+          <span className="text-accent-text">{pedido.avaliacaoPendente ? "Não avaliado" : pedido.status} · </span>
           Ver detalhes
         </span>
       </button>

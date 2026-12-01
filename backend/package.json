@@ -11,6 +11,7 @@
     "creditos:conceder": "tsx scripts/conceder-creditos.ts",
     "plataforma:garantir": "tsx scripts/garantir-conta-plataforma.ts",
     "check:creditos": "node scripts/check-creditos.mjs",
+    "check:estoque": "node scripts/check-estoque.mjs",
     "pedidos:pendentes": "tsx scripts/pedidos-pendentes.ts"
   },
   "keywords": [],

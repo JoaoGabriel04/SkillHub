@@ -25,6 +25,20 @@ const avaliacaoController = {
     } catch (err) { handleError(res, err); }
   },
 
+  // Fase 18C: avaliação das partes de um pedido de produto
+  avaliarPedido: async (req: Request, res: Response) => {
+    try {
+      const dados = avaliarSchema.parse(req.body ?? {});
+      res.status(201).json({ avaliacao: await avaliacaoService.avaliarPedido(String(req.params.id), req.userId!, dados) });
+    } catch (err) { handleError(res, err); }
+  },
+
+  doPedido: async (req: Request, res: Response) => {
+    try {
+      res.json({ avaliacoes: await avaliacaoService.doPedido(String(req.params.id), req.userId!) });
+    } catch (err) { handleError(res, err); }
+  },
+
   doServico: async (req: Request, res: Response) => {
     try {
       res.json({ avaliacoes: await avaliacaoService.doServico(String(req.params.id), req.userId!) });

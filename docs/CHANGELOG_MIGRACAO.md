@@ -9,10 +9,72 @@
 
 ---
 
+## Fase 18C: avaliações do pedido, exclusão de conta e fechamento da loja
+
+**Data:** 2026-12-01
+**Status:** Implementada, PR a abrir
+**Branch:** `feat/avaliacao-pedidos` (a partir da `origin/main`, `5358af1`, o merge do PR #19)
+
+### Contexto
+
+Terceira e última subfase de `docs/especificacoes/SKILLHUB_PRODUTOS_LOJA.md` (Seção 6), com o plano em `docs/planos/PLANO_18C.md`. As duas pontas de um pedido de produto concluído passam a se avaliar, a conta com pedido em aberto deixa de poder ser excluída, e a loja ganha o validador de estoque.
+
+Decisões tomadas na aprovação do plano (as recomendações D1 a D5):
+- **D1 (opção B):** a nota ganha duas dimensões, alinhadas ao ImpactScore do PDF (Seção 6: avaliações técnicas e comportamentais). `Avaliacao.notaTecnica` e `notaComportamental` são **opcionais e aditivas**; `nota` continua como o resumo geral (média arredondada das notas dadas), então a média do Perfil e a 17D seguem iguais. Quem avalia o **talento** (colaborador de serviço ou vendedor) dá as duas; quem avalia o **cliente ou comprador** dá só a comportamental. Linhas antigas ficam só com `nota`. O volume de interações não é perguntado: sai da contagem de transações. **A resposta do orientador à pergunta 1 ainda não existe:** se ele escolher outras dimensões, renomear as duas colunas é barato porque ainda não há dado real.
+- **D2:** `colaboracoes` do resumo do Perfil continua contando só serviços concluídos.
+- **D3:** a exclusão de conta com pedido de produto aberto reutiliza a mensagem de hoje ("Conclua ou cancele seus pedidos em andamento antes de excluir a conta").
+- **D4:** o trabalho da "Fase 22A" (painel de indicadores), escrito antes do plano e fora do escopo da Fase 18, foi para a própria branch `feat/painel-indicadores` (commit `678ce5b`). **O e2e dessa branch nunca rodou.**
+- **D5:** pedido `CANCELADO` não se avalia (409).
+
+### O que mudou
+
+- **Avaliação do pedido:** `POST` e `GET /pedidos/:id/avaliacoes`. As regras espelham a 17D: 404 (pedido inexistente), 403 (não é parte), 409 (não concluído, repetição, a outra parte excluiu a conta), 401 sem token, e o avaliado sai do pedido, nunca do corpo. A criação é uma função só no `avaliacao.service` para serviço e pedido, com o mesmo tratamento do índice único (duas avaliações ao mesmo tempo dão um 201 e um 409). A resposta ganha `notaTecnica`, `notaComportamental` e `pedido: { id, rotulo }`.
+- **Origem:** `Avaliacao.pedidoId` (`SetNull`, `@@unique([pedidoId, avaliadorId])`). Cada linha tem no máximo uma origem (regra do service, conferida por SQL no e2e); as duas nulas são uma origem removida, como já era.
+- **Perfil:** a média e a lista contam as duas origens sem mudança de consulta (filtram por `avaliadoId`).
+- **`avaliacaoPendente`** em `GET /pedidos/compras`, `/vendas` e no detalhe.
+- **Serviços (17D):** passam a pedir as duas dimensões também, para não haver dois padrões. A API recusa a nota única antiga (400).
+- **Exclusão de conta:** 409 com pedido `AGUARDANDO_ENVIO` ou `ENVIADO` como comprador ou vendedor, depois da senha. Concluídos e cancelados ficam, com a parte nula.
+- **`check:estoque`:** vigia **escritas** no model `Produto` fora do `produto.repository` (não a palavra "estoque", que aparece em muitos lugares legítimos). Exceções explícitas e justificadas: `scripts/verificar-taxa.ts` e `prisma/seed.ts`.
+- **Frontend:** `SecaoAvaliacao` foi extraída do detalhe do serviço para `components/app/secao-avaliacao.tsx` e serve também ao detalhe do pedido; o card do pedido mostra "Não avaliado".
+
+### Arquivos
+
+| Arquivo | Mudança |
+|---|---|
+| `backend/prisma/schema.prisma` e `migrations/20261201131603_avaliacao_pedido` | `pedidoId`, `notaTecnica`, `notaComportamental` e o índice único novo. Só `ADD COLUMN` e índices, sem apagar nada. |
+| `backend/src/modules/avaliacao/*` | Schema Zod com as duas dimensões, repositório com a origem pedido, service com a criação única e a listagem do pedido, controller. |
+| `backend/src/modules/pedido/*` | `avaliacaoPendente`, `contarAbertos` e `temPedidoAberto`. |
+| `backend/src/modules/user/user.service.ts` | O bloqueio de exclusão também olha o pedido de produto. |
+| `backend/src/api/routes/pedido.route.ts` | As duas rotas novas. |
+| `backend/scripts/check-estoque.mjs` e `package.json` | O validador e o `npm run check:estoque`. |
+| `frontend/src/components/app/secao-avaliacao.tsx` | **Novo.** Avaliação compartilhada por serviço e pedido. |
+| `frontend/src/components/app/servico-detalhe-dialog.tsx`, `pedido-detalhe-dialog.tsx`, `pedido-card.tsx` | Usam a seção nova; o card mostra "Não avaliado". |
+| `frontend/src/lib/avaliacoes.ts`, `types/avaliacao.ts`, `types/pedido.ts` | Cliente da API e tipos. |
+| `frontend/src/lib/mock/produtos.ts` e `pessoas.ts` | Só comentários (ver os achados). |
+| `e2e/fluxos.mjs` | 32 testes novos e os de avaliação e de exclusão adaptados (abaixo). |
+
+### Testes ajustados
+
+- **17D:** o corpo da avaliação passou a ter as duas dimensões (`aval(n)` para quem avalia o talento, `avalC(n)` para o cliente), de modo que a nota geral e as médias esperadas continuam as mesmas. Na tela, o seletor tem duas linhas e as estrelas de leitura aparecem mais de uma vez (`.first()`).
+- **18B, itens 51 a 53 (exclusão com pedido aberto):** como o app agora recusa, cada caso tenta pelo app (409, a conta continua) e remove a conta **por SQL**, para manter coberto o caminho de defesa (nenhum pedido dá 500, o estorno volta inteiro, o estoque volta). A exceção D5 da 18B segue no código, mas deixou de ser alcançável pelo uso normal.
+
+### Validação
+
+- `prisma migrate status`, `tsc --noEmit` (front e back), `eslint`, `check:cores`, `check:contrast` e `check:creditos` passam; `check:estoque` passa e reprova uma escrita em `Produto` fora do repositório (o e2e cria e apaga um arquivo temporário para provar).
+- E2E: **346 antes, 378 depois (+32).** RODADAS_PENDENTES
+
+### Achados fora de escopo
+
+- **`lib/mock/pessoas.ts` não estava sem uso.** O changelog da 18B (D12) e o briefing diziam que sim, mas o `lib/mock/comunidade.ts` importa `PESSOAS` dele, e a Comunidade só vira real na Fase 19. O arquivo ficou. Em `lib/mock/produtos.ts` só restam os banners de Destaques, que o documento manda manter até a Fase 19.
+- **Ambiente:** o container do backend perdeu conexão com o Cloudinary durante a primeira rodada (timeouts e `ECONNREFUSED`), e o e2e caiu num teste de upload que não tem relação com esta fase. Passou nas rodadas seguintes. Um teste de aviso de LCP de imagem do Unsplash em `/produtos` falhou uma vez (377 de 378) e passou depois; é sensível à rede.
+- **A migration** foi criada pelo `prisma migrate dev` dentro do container (com um pseudo-terminal, porque o comando exige modo interativo) e o dono foi corrigido com `chown` no container.
+
+---
+
 ## Fase 18B: carrinho, checkout e pedido
 
 **Data:** 2026-11-09
-**Status:** Implementada, PR aberto
+**Status:** Mergeada (PR #19, `5358af1`)
 **Branch:** `feat/produtos-pedidos`
 
 ### Contexto

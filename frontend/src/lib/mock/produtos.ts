@@ -1,6 +1,6 @@
 // ⚠️ DADOS ESTÁTICOS: os banners de "Destaques" de /produtos (designs/New Produtos.png) são campanhas da
 // plataforma (guias), não produtos. Ficam aqui, estáticos, até a Fase 19. Os produtos vêm da API desde a
-// Fase 18A (lib/produtos.ts); o que sobrar deste mock é limpo na 18C.
+// Fase 18A (lib/produtos.ts). Conferido na 18C: não sobrou nenhum produto de exemplo aqui, só os banners.
 
 // Banner do carrossel do topo (campanhas da plataforma)
 export type Destaque = {

@@ -13,6 +13,8 @@ export const comPartes = {
   comprador: { select: AUTOR_RESUMO_SELECT },
   vendedor: { select: AUTOR_RESUMO_SELECT },
   itens: { orderBy: [{ nome: "asc" }, { id: "asc" }] },
+  // Fase 18C: só quem avaliou, para o avaliacaoPendente (no máximo duas linhas por pedido)
+  avaliacoes: { select: { avaliadorId: true } },
 } satisfies Prisma.PedidoProdutoInclude;
 const ORDEM = [{ createdAt: "desc" }, { id: "desc" }] as const satisfies Prisma.PedidoProdutoOrderByWithRelationInput[];
 
@@ -37,6 +39,11 @@ const pedidoRepository = {
 
   criar: (tx: Tx, data: { compradorId: string; vendedorId: string; total: number; observacao?: string }, itens: ItemNovo[]) =>
     tx.pedidoProduto.create({ data: { ...data, itens: { createMany: { data: itens } } }, select: { id: true, total: true } }),
+
+  // Fase 18C: pedidos em aberto (AGUARDANDO_ENVIO ou ENVIADO) em que a pessoa é comprador ou vendedor; a exclusão de conta
+  // é bloqueada enquanto houver algum. Só leitura.
+  contarAbertos: (userId: string) =>
+    prisma.pedidoProduto.count({ where: { status: { in: ["AGUARDANDO_ENVIO", "ENVIADO"] }, OR: [{ compradorId: userId }, { vendedorId: userId }] } }),
 
   // só a cidade e o bairro da outra parte (nunca rua, número, complemento nem CEP)
   local: (userId: string) => prisma.user.findUnique({ where: { id: userId }, select: { cidade: true, bairro: true } }),

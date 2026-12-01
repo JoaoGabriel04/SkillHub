@@ -12,8 +12,20 @@ export const getAvaliacoesDoServico = (servicoId: string) =>
 // o resumo público do Perfil: colaborações, média e total
 export const getResumoDoUsuario = (usuarioId: string) => api.get<ResumoUsuario>(`/usuarios/${usuarioId}/resumo`).then((r) => r.data);
 
-export const avaliar = (servicoId: string, dados: { nota: number; comentario: string | null }) =>
+// Fase 18C: a nota tem duas dimensões. A técnica só vai quando se avalia quem prestou o serviço ou vendeu (senão, null).
+export type DadosAvaliacao = { notaTecnica: number | null; notaComportamental: number; comentario: string | null };
+
+export const avaliar = (servicoId: string, dados: DadosAvaliacao) =>
   api.post<{ avaliacao: Avaliacao }>(`/servicos/${servicoId}/avaliacoes`, dados).then((r) => r.data.avaliacao);
+
+// Fase 18C: o mesmo para um pedido de produto
+export const chaveAvaliacoesDoPedido = (pedidoId: string) => ["avaliacoes-pedido", pedidoId] as const;
+
+export const getAvaliacoesDoPedido = (pedidoId: string) =>
+  api.get<{ avaliacoes: Avaliacao[] }>(`/pedidos/${pedidoId}/avaliacoes`).then((r) => r.data.avaliacoes);
+
+export const avaliarPedido = (pedidoId: string, dados: DadosAvaliacao) =>
+  api.post<{ avaliacao: Avaliacao }>(`/pedidos/${pedidoId}/avaliacoes`, dados).then((r) => r.data.avaliacao);
 
 // média com vírgula ("4,5"); sem avaliações, o mesmo traço dos outros números vazios
 export const formatMedia = (media: number | null) =>

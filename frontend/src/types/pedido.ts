@@ -20,6 +20,7 @@ export type PedidoResumo = {
   outrosItens: number;
   capaUrl: string | null;
   outraParte: AutorResumo | null; // null: a conta foi excluída
+  avaliacaoPendente: boolean; // Fase 18C: concluído, a outra parte existe e você ainda não avaliou
 };
 
 export type ItemPedido = {
