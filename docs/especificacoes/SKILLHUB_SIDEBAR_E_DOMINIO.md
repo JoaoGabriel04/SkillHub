@@ -24,7 +24,7 @@ Referência visual da Fase 16: Figma `https://www.figma.com/design/c9wpuGxs1l53m
 |---|---|---|---|
 | **16** | Sidebar desktop e Início em layout desktop | Obj. 5 (protótipo testável) | **Detalhada abaixo** |
 | **17** | Domínio de Serviços: publicar, candidatar, contratar, créditos, avaliar | Obj. 1, 2 e 4 (base de dados do matching e da reputação) | **Detalhada abaixo** |
-| 18 | Produtos reais (model, endpoints, SWR) | Obj. 5 | Só roadmap, ganha documento próprio |
+| 18 | Produtos como loja (catálogo, carrinho, pedido em créditos, avaliação do pedido) | Obj. 5 | **18A e 18B mergeadas; 18C em PR.** Documento próprio: `SKILLHUB_PRODUTOS_LOJA.md` |
 | 19 | Comunidade e Início reais (postagens, eventos, destaques) | Obj. 5 | Só roadmap |
 | 20 | Papel Empresa e Dashboard-Empresa | Modelo de negócio B2B | Só roadmap |
 | 21 | SkillMatch v1 (matching hiperlocal) | Obj. 1 | Só roadmap |
