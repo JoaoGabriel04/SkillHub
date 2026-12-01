@@ -2,7 +2,7 @@
 // Rode pelo ./e2e/run.sh: ele prepara o usuário OAuth de teste, passa o token e limpa o banco no fim.
 // Tudo que é criado aqui usa e-mails e2e.*@example.com.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const OUT = process.env.E2E_OUT ?? ".output"; // screenshots
@@ -832,7 +832,11 @@ const concluidoV = async (autor, colab, titulo) => {
   await chamar("POST", `/servicos/${id}/concluir`, autor.token);
   return id;
 };
-const avaliarV = (servicoId, token, corpo = { nota: 5 }) => chamar("POST", `/servicos/${servicoId}/avaliacoes`, token, corpo);
+// Fase 18C: a nota tem duas dimensões. aval(n): as duas iguais a n (para quem avalia o talento, que dá a técnica);
+// avalC(n): só a comportamental (para quem avalia o cliente ou comprador). Assim a nota geral é n e as médias antigas valem.
+const aval = (n, extra = {}) => ({ notaTecnica: n, notaComportamental: n, ...extra });
+const avalC = (n, extra = {}) => ({ notaComportamental: n, ...extra });
+const avaliarV = (servicoId, token, corpo = aval(5)) => chamar("POST", `/servicos/${servicoId}/avaliacoes`, token, corpo);
 
 const pAbertoV = await pedidoV(autorV, "Avaliações: aberto");
 const pAndamentoV = await contratarV(autorV, colabV, "Avaliações: em andamento");
@@ -844,11 +848,11 @@ const c1V = await candidatarV(p1V, colabV);
 await candidatarV(p1V, colabV2);
 await chamar("POST", `/candidaturas/${c1V}/aceitar`, autorV.token);
 await chamar("POST", `/servicos/${p1V}/concluir`, autorV.token);
-const deAutor = await avaliarV(p1V, autorV.token, { nota: 5, comentario: "  Ótimo trabalho  ", avaliadoId: clienteV.id });
+const deAutor = await avaliarV(p1V, autorV.token, aval(5, { comentario: "  Ótimo trabalho  ", avaliadoId: clienteV.id }));
 ok("avaliações: o autor avalia o colaborador (o avaliado sai do pedido, nunca do corpo)", deAutor.status === 201 &&
   deAutor.corpo.avaliacao.avaliado.id === colabV.id && deAutor.corpo.avaliacao.comentario === "Ótimo trabalho" &&
   sql(`select "avaliadoId" from "Avaliacao" where id = '${deAutor.corpo.avaliacao.id}'`) === colabV.id);
-const deColab = await avaliarV(p1V, colabV.token, { nota: 4, comentario: "" });
+const deColab = await avaliarV(p1V, colabV.token, avalC(4, { comentario: "" }));
 ok("avaliações: o colaborador avalia o autor (comentário vazio vira null)", deColab.status === 201 &&
   deColab.corpo.avaliacao.avaliado.id === autorV.id && deColab.corpo.avaliacao.comentario === null);
 ok("avaliações: avaliar de novo dá 409", (await avaliarV(p1V, autorV.token)).status === 409);
@@ -858,7 +862,7 @@ const doP1 = await chamar("GET", `/servicos/${p1V}/avaliacoes`, colabV.token);
 ok("avaliações: as partes veem as duas avaliações do pedido", doP1.status === 200 && doP1.corpo.avaliacoes.length === 2 && semDadosPessoais(doP1.corpo));
 // corrida: duas avaliações do autor ao mesmo tempo
 const p2V = await concluidoV(autorV, colabV, "Avaliações: corrida");
-const corridaV = await Promise.all([avaliarV(p2V, autorV.token, { nota: 4 }), avaliarV(p2V, autorV.token, { nota: 4 })]);
+const corridaV = await Promise.all([avaliarV(p2V, autorV.token, aval(4)), avaliarV(p2V, autorV.token, aval(4))]);
 ok("avaliações: duas ao mesmo tempo (201 e 409, uma linha só)", corridaV.map((r) => r.status).sort().join() === "201,409" &&
   sql(`select count(*) from "Avaliacao" where "servicoId" = '${p2V}'`) === "1", corridaV.map((r) => r.status).join());
 // validação, 401 e 404
@@ -872,10 +876,19 @@ ok("avaliações: avaliacaoPendente em Seus pedidos e Suas candidaturas", (await
   (await pendenteEm("/servicos/meus", autorV.token, p1V)) === false && (await pendenteEm("/servicos/meus", autorV.token, pAbertoV)) === false &&
   (await pendenteEm("/candidaturas/minhas", colabV.token, p3V)) === true && (await pendenteEm("/candidaturas/minhas", colabV.token, p1V)) === false &&
   (await pendenteEm("/candidaturas/minhas", colabV2.token, p1V)) === false);
-const invalidas = await Promise.all([{ nota: 0 }, { nota: 6 }, { nota: 3.5 }, { nota: "texto" }, {}, { nota: 3, comentario: "x".repeat(501) }].map((c) => avaliarV(p3V, autorV.token, c)));
+const invalidas = await Promise.all([
+  { notaComportamental: 0 }, { notaComportamental: 6 }, { notaComportamental: 3.5 }, { notaComportamental: "texto" }, {},
+  { notaTecnica: 3, notaComportamental: 3, comentario: "x".repeat(501) }, { notaTecnica: 0, notaComportamental: 3 }, { notaTecnica: 6, notaComportamental: 3 },
+].map((c) => avaliarV(p3V, autorV.token, c)));
 ok("avaliações: nota fora de 1 a 5, não inteira ou ausente e comentário longo dão 400", invalidas.every((r) => r.status === 400 && r.corpo.details?.length),
   invalidas.map((r) => r.status).join());
-await avaliarV(p3V, autorV.token, { nota: 4 });
+// 18C (opção B): quem avalia o colaborador informa a técnica; quem avalia o autor não pode
+const semTecnica = await avaliarV(p3V, autorV.token, { notaComportamental: 4 });
+const comTecnica = await avaliarV(p3V, colabV.token, { notaTecnica: 4, notaComportamental: 4 });
+ok("avaliações: avaliar o colaborador sem a nota técnica e avaliar o autor com ela dão 400, sem gravar nada", semTecnica.status === 400 && semTecnica.corpo.error === "Informe a nota técnica" &&
+  comTecnica.status === 400 && comTecnica.corpo.error === "A nota técnica só vale para quem prestou o serviço ou vendeu o produto" &&
+  sql(`select count(*) from "Avaliacao" where "servicoId" = '${p3V}'`) === "0");
+await avaliarV(p3V, autorV.token, aval(4));
 const pCanceladoV = await pedidoV(autorV, "Avaliações: cancelado");
 await chamar("DELETE", `/servicos/${pCanceladoV}`, autorV.token);
 const idQueNaoExiste = "00000000-0000-4000-8000-000000000000";
@@ -905,7 +918,7 @@ ok("avaliações: lista de usuário inexistente 404 e sem token 401", (await cha
   (await chamar("GET", `/usuarios/${colabV.id}/avaliacoes`)).status === 401);
 // exclusão de conta: um autor que avaliou o colab (nota 1) sai; o colab volta a 5, 4 e 4
 const autorSai = await contaAval("autorsai", "900.000.003-05", "cliente");
-await avaliarV(await concluidoV(autorSai, colabV, "Avaliações: autor que sai"), autorSai.token, { nota: 1 });
+await avaliarV(await concluidoV(autorSai, colabV, "Avaliações: autor que sai"), autorSai.token, aval(1));
 const antesSaida = await resumoV(colabV.id);
 await chamar("DELETE", "/user", autorSai.token, { password: "senha123" });
 const depoisSaida = await resumoV(colabV.id);
@@ -920,7 +933,7 @@ ok("avaliações: na lista pública ela aparece sem avaliador nem pedido, sem ne
 // o colaborador que sai depois de concluir: o autor não tem mais quem avaliar, e a nota que ele deu continua
 const colabSaiV = await contaAval("colabsai", "900.000.003-06", "colaborador");
 const pSaiV = await concluidoV(autorV, colabSaiV, "Avaliações: colaborador que sai");
-await avaliarV(pSaiV, colabSaiV.token, { nota: 2 });
+await avaliarV(pSaiV, colabSaiV.token, avalC(2));
 await chamar("DELETE", "/user", colabSaiV.token, { password: "senha123" });
 const semColabV = await avaliarV(pSaiV, autorV.token);
 const rAutor = await resumoV(autorV.id);
@@ -936,7 +949,7 @@ await cardRemovido.getByRole("button", { name: "Saiba Mais" }).first().click();
 const detalheRemovido = pageRemovido.getByRole("dialog", { name: "Avaliações: colaborador que sai" });
 await detalheRemovido.getByText("Avaliação de Usuário removido").waitFor({ timeout: 8000 }).catch(() => {});
 ok("avaliações (tela): a nota de quem saiu aparece como \"Usuário removido\"", await detalheRemovido.getByText("Avaliação de Usuário removido").isVisible() &&
-  await detalheRemovido.getByRole("img", { name: "2 de 5 estrelas" }).isVisible());
+  await detalheRemovido.getByRole("img", { name: "2 de 5 estrelas" }).first().isVisible());
 await ctxRemovido.close();
 
 // tela: o Cliente conclui pela tela o pedido aceito na 15f e avalia com 4 estrelas
@@ -945,16 +958,20 @@ const cardAval = page.getByRole("region", { name: "Seus pedidos" }).locator("div
 await cardAval.getByRole("button", { name: "Saiba Mais" }).first().click();
 const detalheAval = page.getByRole("dialog", { name: "Pedido pela tela E2E" });
 await detalheAval.getByRole("button", { name: "Marcar como concluído" }).click();
-const notaTela = detalheAval.getByRole("radiogroup", { name: /^Nota para / });
+const notaTela = detalheAval.getByRole("radiogroup", { name: /^Nota técnica para / });
+const notaTelaC = detalheAval.getByRole("radiogroup", { name: /^Nota comportamental para / });
 await notaTela.waitFor({ timeout: 8000 }).catch(() => {});
-ok("avaliações (tela): concluir oferece a avaliação, com o envio desabilitado sem nota", await notaTela.isVisible() &&
+ok("avaliações (tela): concluir oferece a avaliação com as duas notas, e o envio fica desabilitado sem elas", await notaTela.isVisible() && await notaTelaC.isVisible() &&
   await detalheAval.getByRole("button", { name: "Enviar avaliação" }).isDisabled());
 await notaTela.getByRole("radio", { name: "4 estrelas" }).click();
+ok("avaliações (tela): só a técnica não basta", await detalheAval.getByRole("button", { name: "Enviar avaliação" }).isDisabled());
+await notaTelaC.getByRole("radio", { name: "4 estrelas" }).click();
 await detalheAval.getByLabel("Comentário (opcional)").fill("Explicou tudo com calma.");
 await detalheAval.getByRole("button", { name: "Enviar avaliação" }).click();
 await detalheAval.getByText("Sua avaliação").waitFor({ timeout: 8000 }).catch(() => {});
 ok("avaliações (tela): o autor avalia e vê a própria avaliação", await detalheAval.getByText("Sua avaliação").isVisible() &&
-  await detalheAval.getByRole("img", { name: "4 de 5 estrelas" }).isVisible() && await detalheAval.getByText("Explicou tudo com calma.").isVisible());
+  await detalheAval.getByRole("img", { name: "4 de 5 estrelas" }).first().isVisible() && await detalheAval.getByText("Explicou tudo com calma.").isVisible() &&
+  await detalheAval.getByText("Qualidade do serviço entregue").isVisible());
 await page.keyboard.press("Escape");
 await cardAval.getByText("Concluído", { exact: true }).waitFor({ timeout: 8000 }).catch(() => {});
 ok("avaliações (tela): depois de avaliar, o card do autor mostra Concluído", await cardAval.getByText("Concluído", { exact: true }).isVisible());
@@ -968,14 +985,16 @@ ok("avaliações (tela): o card do colaborador mostra Não avaliado", await card
 await cardColabAval.getByRole("button", { name: "Saiba Mais" }).first().click();
 const detalheColabAval = pageAval.getByRole("dialog", { name: "Pedido pela tela E2E" });
 await detalheColabAval.getByText(/^Avaliação de /).waitFor({ timeout: 8000 }).catch(() => {});
-ok("avaliações (tela): o colaborador vê a avaliação que recebeu", await detalheColabAval.getByRole("img", { name: "4 de 5 estrelas" }).isVisible());
-const notaColab = detalheColabAval.getByRole("radiogroup", { name: /^Nota para / });
+ok("avaliações (tela): o colaborador vê a avaliação que recebeu", await detalheColabAval.getByRole("img", { name: "4 de 5 estrelas" }).first().isVisible());
+// quem avalia o autor dá só a nota comportamental (a técnica é de quem presta o serviço)
+ok("avaliações (tela): o colaborador só vê a nota comportamental para o autor", (await detalheColabAval.getByRole("radiogroup", { name: /^Nota técnica para / }).count()) === 0);
+const notaColab = detalheColabAval.getByRole("radiogroup", { name: /^Nota comportamental para / });
 await notaColab.getByRole("radio", { name: "1 estrela" }).focus();
 await pageAval.keyboard.press("End");
 ok("avaliações (tela): as setas e o End escolhem a nota", (await notaColab.getByRole("radio", { name: "5 estrelas" }).getAttribute("aria-checked")) === "true");
 await detalheColabAval.getByRole("button", { name: "Enviar avaliação" }).click();
 await detalheColabAval.getByText("Sua avaliação").waitFor({ timeout: 8000 }).catch(() => {});
-ok("avaliações (tela): o colaborador avalia o autor", await detalheColabAval.getByRole("img", { name: "5 de 5 estrelas" }).isVisible());
+ok("avaliações (tela): o colaborador avalia o autor", await detalheColabAval.getByRole("img", { name: "5 de 5 estrelas" }).first().isVisible());
 await pageAval.keyboard.press("Escape");
 await cardColabAval.getByText("Concluído", { exact: true }).waitFor({ timeout: 8000 }).catch(() => {});
 ok("avaliações (tela): e depois de avaliar, Concluído", await cardColabAval.getByText("Concluído", { exact: true }).isVisible());
@@ -1322,7 +1341,7 @@ await ctxOutro.close();
 ok("produtos (tela): console sem avisos nem erros", avisosProd.length === 0, avisosProd.slice(0, 3).join(" | "));
 
 // 15j. Pedidos (Fase 18B): checkout com reserva, estoque e um pedido por vendedor, corridas, ciclo, cancelamentos,
-// consultas e privacidade, créditos, histórico, exclusão de conta (sem o bloqueio da 18C), conferência da reserva,
+// consultas e privacidade, créditos, histórico, exclusão de conta (até a 18C; o bloqueio entrou nela e os casos viraram defesa), conferência da reserva,
 // estoque editado x venda (D6) e as telas do carrinho, do checkout e do pedido
 const respostasPed = []; // corpo de toda resposta de pedido (e do extrato) desta seção, para a varredura de dados pessoais
 const api = async (metodo, rota, token, corpo) => { const r = await chamar(metodo, rota, token, corpo); respostasPed.push(JSON.stringify(r.corpo)); return r; };
@@ -1585,29 +1604,37 @@ ok("pedidos: o comprador de um pedido concluído exclui a conta; o pedido e a re
   (await detalhePed(pedSai2, vendA)).corpo.pedido.outraParte === null &&
   sql(`select sum(total) from "PedidoProduto" where "vendedorId" = '${vendA.id}' and status = 'CONCLUIDO'`) === rendaAntes);
 
-// exclusão de conta hoje, com pedido em aberto (o bloqueio é da 18C)
+// exclusão de conta com pedido em aberto. Desde a 18C o app recusa (409, ver o bloco "18C" mais adiante); estes testes da 18B
+// seguem valendo como DEFESA: se a conta sumir por outro caminho (aqui, DELETE direto no banco), nenhum pedido dá 500 nem
+// prende crédito. Cada conta é tentada pelo app (409, e continua existindo) e só então removida por SQL.
+const excluirPorSql = async (conta) => {
+  const pelaApp = await chamar("DELETE", "/user", conta.token, { password: "senha123" });
+  const recusou = pelaApp.status === 409 && pelaApp.corpo.error === MSG_ANDAMENTO && sql(`select count(*) from "User" where id = '${conta.id}'`) === "1";
+  sql(`delete from "User" where id = '${conta.id}'`);
+  return recusou;
+};
 const compY = await contaPed("compy", "cliente", "900.000.019-08", "11911114444");
 conceder(compY.email, 100);
 const pY = prodSql(vendA.id, "Comprador sai aberto E2E", 15, 3);
 const pedY = await pedidoUnico(compY, pY, 1, 15);
 await acaoPed(pedY, "enviar", vendA);
-const saiuY = await chamar("DELETE", "/user", compY.token, { password: "senha123" });
+const recusouY = await excluirPorSql(compY);
 const detY = await detalhePed(pedY, vendA);
 const cancY = await acaoPed(pedY, "cancelar", vendA);
-ok("pedidos (hoje): comprador sai com pedido enviado; o vendedor ainda vê e cancela, o estoque volta, sem 500", saiuY.status === 204 && detY.status === 200 &&
+ok("pedidos (defesa): comprador some com pedido enviado; o vendedor ainda vê e cancela, o estoque volta, sem 500", recusouY && detY.status === 200 &&
   detY.corpo.pedido.outraParte === null && cancY.status === 200 && estoqueDe(pY) === 3 && linhasDe(pedY) === "", `${cancY.status} ${linhasDe(pedY)}`);
 const vendZ = await contaPed("vendz", "colaborador", "900.000.019-09", "11911115555");
 const pedZ = await pedidoUnico(compradorA, prodSql(vendZ.id, "Vendedor sai aguardando E2E", 14, 3), 1, 14);
-await chamar("DELETE", "/user", vendZ.token, { password: "senha123" });
+const recusouZ = await excluirPorSql(vendZ);
 const cancZ = await acaoPed(pedZ, "cancelar", compradorA);
-ok("pedidos (hoje): vendedor sai com pedido aguardando envio; o comprador cancela e o estorno volta inteiro", cancZ.status === 200 && linhasDe(pedZ) === "RESERVA -14,ESTORNO 14");
+ok("pedidos (defesa): vendedor some com pedido aguardando envio; o comprador cancela e o estorno volta inteiro", recusouZ && cancZ.status === 200 && linhasDe(pedZ) === "RESERVA -14,ESTORNO 14");
 const vendW = await contaPed("vendw", "colaborador", "900.000.019-10", "11911116666");
 const pedW = await pedidoUnico(compradorA, prodSql(vendW.id, "Vendedor sai enviado E2E", 16, 3), 1, 16);
 await acaoPed(pedW, "enviar", vendW);
-await chamar("DELETE", "/user", vendW.token, { password: "senha123" });
+const recusouW = await excluirPorSql(vendW);
 const confW = await acaoPed(pedW, "confirmar-recebimento", compradorA);
 const cancW = await acaoPed(pedW, "cancelar", compradorA);
-ok("pedidos (D5): vendedor sai com pedido enviado; confirmar dá 409 e o comprador cancela, com o estorno inteiro", confW.status === 409 &&
+ok("pedidos (D5, defesa): vendedor some com pedido enviado; confirmar dá 409 e o comprador cancela, com o estorno inteiro", recusouW && confW.status === 409 &&
   confW.corpo.error === "O vendedor excluiu a conta" && cancW.status === 200 && cancW.corpo.pedido.canceladoPor === "Comprador" && linhasDe(pedW) === "RESERVA -16,ESTORNO 16",
   `${confW.status} ${confW.corpo.error} | ${cancW.status}`);
 
@@ -1627,6 +1654,138 @@ ok("pedidos: com a RESERVA diferente do total, cancelar dá 500 e nada muda (sem
   linhasDe(pedK) === "RESERVA -21" && estoqueDe(pK) === 4, `${cancK.status} ${linhasDe(pedK)}`);
 sql(`update "PedidoProduto" set total = total - 1 where id = '${pedK}'`);
 ok("pedidos: com a reserva certa de volta, o cancelamento funciona", (await acaoPed(pedK, "cancelar", vendA)).status === 200 && linhasDe(pedK) === "RESERVA -21,ESTORNO 21");
+
+// 18C. Avaliações do pedido de produto: só as partes de um pedido concluído, uma vez cada, com as duas dimensões (aval/avalC, 15h)
+const compAv = await contaPed("compav", "cliente", "900.000.021-01", "11933330001");
+const vendAv = await contaPed("vendav", "colaborador", "900.000.021-02", "11933330002");
+const terceiroAv = await contaPed("terceiroav", "cliente", "900.000.021-03", "11933330003");
+conceder(compAv.email, 500);
+const pAv = prodSql(vendAv.id, "Avaliação do pedido E2E", 20, 30);
+const novoPedAv = () => pedidoUnico(compAv, pAv, 1, 20);
+const avaliarPed = (id, conta, corpo = aval(5)) => chamar("POST", `/pedidos/${id}/avaliacoes`, conta?.token, corpo);
+const avaliacoesDoPed = (id, conta) => chamar("GET", `/pedidos/${id}/avaliacoes`, conta?.token);
+const concluirAv = async (id) => { await acaoPed(id, "enviar", vendAv); return acaoPed(id, "confirmar-recebimento", compAv); };
+const idInexistenteAv = "00000000-0000-4000-8000-000000000000";
+// o SQL devolve "4.0" onde a API devolve 4: compara como número
+const mediaIgual = (r, id) => { const [m, t] = mediaSql(id).split("|"); return r.media === Number(m) && r.total === Number(t); };
+
+const pedAvAberto = await novoPedAv();
+const pedAvEnviado = await novoPedAv(); await acaoPed(pedAvEnviado, "enviar", vendAv);
+const pedAvCancel = await novoPedAv(); await acaoPed(pedAvCancel, "cancelar", vendAv);
+const naoConcluidos = [];
+for (const id of [pedAvAberto, pedAvEnviado, pedAvCancel]) naoConcluidos.push(await avaliarPed(id, compAv), await avaliarPed(id, vendAv, avalC(5)));
+ok("avaliações do pedido: aguardando envio, enviado e cancelado dão 409 para as duas partes", naoConcluidos.every((r) => r.status === 409 && r.corpo.error === "Só dá para avaliar um pedido concluído"),
+  naoConcluidos.map((r) => r.status).join());
+
+const pedAv1 = await novoPedAv(); await concluirAv(pedAv1);
+ok("avaliações do pedido: terceiros recebem 403, sem token 401, pedido inexistente ou id que não é uuid 404", (await avaliarPed(pedAv1, terceiroAv)).status === 403 &&
+  (await avaliacoesDoPed(pedAv1, terceiroAv)).status === 403 && (await avaliarPed(pedAv1, null)).status === 401 && (await avaliacoesDoPed(pedAv1, null)).status === 401 &&
+  (await avaliarPed(idInexistenteAv, compAv)).status === 404 && (await avaliacoesDoPed(idInexistenteAv, compAv)).status === 404 && (await avaliarPed("nao-e-uuid", compAv)).status === 404);
+const invalidasPed = [];
+for (const c of [{ notaComportamental: 0 }, { notaComportamental: 6 }, { notaComportamental: 3.5 }, { notaComportamental: "texto" }, {},
+  { notaTecnica: 3, notaComportamental: 3, comentario: "x".repeat(501) }, { notaTecnica: 0, notaComportamental: 3 }, { notaTecnica: 6, notaComportamental: 3 }, { nota: 5 }]) invalidasPed.push(await avaliarPed(pedAv1, compAv, c));
+ok("avaliações do pedido: nota fora de 1 a 5, não inteira, ausente (inclusive a nota única antiga) e comentário longo dão 400", invalidasPed.every((r) => r.status === 400 && r.corpo.details?.length),
+  invalidasPed.map((r) => r.status).join());
+const semTecPed = await avaliarPed(pedAv1, compAv, avalC(4));
+const comTecPed = await avaliarPed(pedAv1, vendAv, aval(4));
+ok("avaliações do pedido: o comprador sem a nota técnica e o vendedor com ela dão 400, sem gravar nada", semTecPed.status === 400 && semTecPed.corpo.error === "Informe a nota técnica" &&
+  comTecPed.status === 400 && comTecPed.corpo.error === "A nota técnica só vale para quem prestou o serviço ou vendeu o produto" &&
+  sql(`select count(*) from "Avaliacao" where "pedidoId" = '${pedAv1}'`) === "0");
+
+const compAvalia = await avaliarPed(pedAv1, compAv, aval(5, { comentario: "  Chegou bem  ", avaliadoId: terceiroAv.id }));
+const linhaCompAvalia = sql(`select "avaliadoId" || '|' || nota || '|' || "notaTecnica" || '|' || "notaComportamental" || '|' || coalesce("servicoId", 'null') || '|' || ("pedidoId" is not null) from "Avaliacao" where id = '${compAvalia.corpo.avaliacao?.id}'`);
+ok("avaliações do pedido: o comprador avalia o vendedor (o avaliado sai do pedido, nunca do corpo), com técnica e comportamental, sem servicoId", compAvalia.status === 201 &&
+  compAvalia.corpo.avaliacao.avaliado.id === vendAv.id && compAvalia.corpo.avaliacao.comentario === "Chegou bem" && linhaCompAvalia === `${vendAv.id}|5|5|5|null|true`, linhaCompAvalia);
+const vendAvalia = await avaliarPed(pedAv1, vendAv, avalC(4, { comentario: "" }));
+const linhaVendAvalia = sql(`select nota || '|' || coalesce("notaTecnica"::text, 'null') || '|' || "notaComportamental" from "Avaliacao" where id = '${vendAvalia.corpo.avaliacao?.id}'`);
+ok("avaliações do pedido: o vendedor avalia o comprador só com a comportamental (comentário vazio vira null)", vendAvalia.status === 201 &&
+  vendAvalia.corpo.avaliacao.avaliado.id === compAv.id && vendAvalia.corpo.avaliacao.comentario === null && vendAvalia.corpo.avaliacao.notaTecnica === null && linhaVendAvalia === "4|null|4", linhaVendAvalia);
+ok("avaliações do pedido: avaliar de novo dá 409 para as duas partes", (await avaliarPed(pedAv1, compAv)).status === 409 && (await avaliarPed(pedAv1, vendAv, avalC(5))).status === 409);
+const doPedAv1 = await avaliacoesDoPed(pedAv1, vendAv);
+ok("avaliações do pedido: as partes veem as duas, com o rótulo do pedido, só id, nome e foto das pessoas e sem dados pessoais", doPedAv1.status === 200 && doPedAv1.corpo.avaliacoes.length === 2 &&
+  doPedAv1.corpo.avaliacoes.every((a) => a.pedido?.rotulo === "Pedido: Avaliação do pedido E2E" && Object.keys(a.pedido).sort().join() === "id,rotulo" && a.servico === null &&
+    Object.keys(a.avaliador).sort().join() === "fullName,id,urlPhoto") && semDadosPessoais(doPedAv1.corpo));
+const pedAv2 = await novoPedAv(); await concluirAv(pedAv2);
+const arred = await avaliarPed(pedAv2, compAv, { notaTecnica: 5, notaComportamental: 2 });
+ok("avaliações do pedido: a nota geral é a média arredondada das dimensões (5 e 2 dão 4)", arred.status === 201 && arred.corpo.avaliacao.nota === 4 &&
+  sql(`select nota from "Avaliacao" where id = '${arred.corpo.avaliacao.id}'`) === "4");
+const pedAv3 = await novoPedAv(); await concluirAv(pedAv3);
+const corridaPed = await Promise.all([avaliarPed(pedAv3, compAv, aval(3)), avaliarPed(pedAv3, compAv, aval(3))]);
+ok("avaliações do pedido: duas ao mesmo tempo (201 e 409, uma linha só)", corridaPed.map((r) => r.status).sort().join() === "201,409" &&
+  sql(`select count(*) from "Avaliacao" where "pedidoId" = '${pedAv3}'`) === "1", corridaPed.map((r) => r.status).join());
+
+// avaliacaoPendente em Suas compras e Suas vendas (e no detalhe)
+const pendPed = async (papel, conta, id) => (await api("GET", `/pedidos/${papel}?limit=50`, conta.token)).corpo.pedidos.find((p) => p.id === id)?.avaliacaoPendente;
+ok("avaliações do pedido: avaliacaoPendente some só para quem avaliou, e não existe em pedido aberto", (await pendPed("compras", compAv, pedAv1)) === false && (await pendPed("vendas", vendAv, pedAv1)) === false &&
+  (await pendPed("compras", compAv, pedAv2)) === false && (await pendPed("vendas", vendAv, pedAv2)) === true && (await pendPed("vendas", vendAv, pedAv3)) === true &&
+  (await pendPed("compras", compAv, pedAvAberto)) === false && (await pendPed("vendas", vendAv, pedAvEnviado)) === false &&
+  (await detalhePed(pedAv2, vendAv)).corpo.pedido.avaliacaoPendente === true && (await detalhePed(pedAv2, compAv)).corpo.pedido.avaliacaoPendente === false);
+
+// média e total do Perfil x SQL, somando as duas origens (3 notas de pedido: 5, 4 e 3; mais uma de serviço: 2)
+const rVendPed = await resumoV(vendAv.id);
+ok("avaliações do pedido: a média do vendedor soma só as notas dos pedidos (5, 4 e 3) e bate com o SQL", mediaIgual(rVendPed, vendAv.id) && rVendPed.media === 4 && rVendPed.total === 3,
+  `${rVendPed.media}|${rVendPed.total} x ${mediaSql(vendAv.id)}`);
+const sAv = await concluidoV(autorV, vendAv, "18C: serviço do vendedor de produtos");
+await avaliarV(sAv, autorV.token, aval(2));
+const rVendDuas = await resumoV(vendAv.id);
+const resumoVend = (await resumoUsuario(vendAv.id)).corpo;
+ok("avaliações do pedido: a média do Perfil conta as duas origens (pedidos e serviço), a lista traz as duas e as colaborações continuam só de serviços",
+  mediaIgual(rVendDuas, vendAv.id) && rVendDuas.media === 3.5 && rVendDuas.total === 4 &&
+  rVendDuas.avaliacoes.filter((a) => a.pedido).length === 3 && rVendDuas.avaliacoes.filter((a) => a.servico).length === 1 &&
+  resumoVend.colaboracoes === 1 && String(resumoVend.colaboracoes) === colabSql(vendAv.id), `${rVendDuas.media}|${rVendDuas.total}`);
+ok("avaliações do pedido: nenhuma avaliação tem servicoId e pedidoId ao mesmo tempo", sql(`select count(*) from "Avaliacao" where "servicoId" is not null and "pedidoId" is not null`) === "0");
+
+// a outra parte excluiu a conta (pedido concluído): 409 ao avaliar, nada de "Não avaliado"; e quem avaliou excluir a conta não apaga a nota
+const vendAvSai = await contaPed("vendavsai", "colaborador", "900.000.021-04", "11933330004");
+const pedAvSai = await pedidoUnico(compAv, prodSql(vendAvSai.id, "Vendedor sai depois E2E", 20, 3), 1, 20);
+await acaoPed(pedAvSai, "enviar", vendAvSai); await acaoPed(pedAvSai, "confirmar-recebimento", compAv);
+const saiuVendAv = await chamar("DELETE", "/user", vendAvSai.token, { password: "senha123" });
+const semVendAv = await avaliarPed(pedAvSai, compAv);
+ok("avaliações do pedido: o vendedor excluiu a conta depois de concluir (204): avaliar dá 409 e o pedido não fica pendente", saiuVendAv.status === 204 && semVendAv.status === 409 &&
+  semVendAv.corpo.error === "A outra parte não está mais no SkillHub" && (await pendPed("compras", compAv, pedAvSai)) === false);
+const compAvSai = await contaPed("compavsai", "cliente", "900.000.021-05", "11933330005");
+conceder(compAvSai.email, 100);
+const pedAvSai2 = await pedidoUnico(compAvSai, pAv, 1, 20);
+await acaoPed(pedAvSai2, "enviar", vendAv); await acaoPed(pedAvSai2, "confirmar-recebimento", compAvSai);
+await avaliarPed(pedAvSai2, compAvSai, aval(1));
+const saiuCompAv = await chamar("DELETE", "/user", compAvSai.token, { password: "senha123" });
+const rVendSaiu = await resumoV(vendAv.id);
+const daQueSaiuAv = rVendSaiu.avaliacoes.find((a) => a.nota === 1);
+ok("avaliações do pedido: o comprador excluiu a conta depois de avaliar (204): a nota continua, sem avaliador e sem nenhum dado dele", saiuCompAv.status === 204 && rVendSaiu.total === 5 &&
+  rVendSaiu.media === 3 && mediaIgual(rVendSaiu, vendAv.id) && daQueSaiuAv?.avaliador === null && orfas() === "0" &&
+  !JSON.stringify(rVendSaiu).includes(compAvSai.id) && !JSON.stringify(rVendSaiu).includes("compavsai"), JSON.stringify(daQueSaiuAv));
+
+// Exclusão de conta com pedido de produto em aberto (18C): 409 para comprador e vendedor, a senha vem antes
+const compBl = await contaPed("compbl", "cliente", "900.000.021-06", "11933330006");
+const vendBl = await contaPed("vendbl", "colaborador", "900.000.021-07", "11933330007");
+conceder(compBl.email, 100);
+const pedBl = await pedidoUnico(compBl, prodSql(vendBl.id, "Exclusão bloqueada E2E", 12, 5), 1, 12);
+const tentarExcluir = async () => [await chamar("DELETE", "/user", compBl.token, { password: "senha123" }), await chamar("DELETE", "/user", vendBl.token, { password: "senha123" })];
+const bloq1 = await tentarExcluir();
+ok("exclusão (18C): comprador e vendedor de pedido aguardando envio recebem 409 e as contas continuam", bloq1.every((r) => r.status === 409 && r.corpo.error === MSG_ANDAMENTO) &&
+  existe(compBl.email) && existe(vendBl.email), bloq1.map((r) => r.status).join());
+ok("exclusão (18C): com pedido aberto, a senha errada continua 403 (a senha vem antes do 409)", (await chamar("DELETE", "/user", compBl.token, { password: "errada" })).status === 403 && existe(compBl.email));
+await acaoPed(pedBl, "enviar", vendBl);
+const bloq2 = await tentarExcluir();
+ok("exclusão (18C): o mesmo com o pedido enviado", bloq2.every((r) => r.status === 409 && r.corpo.error === MSG_ANDAMENTO) && existe(compBl.email) && existe(vendBl.email) && statusPed(pedBl) === "ENVIADO");
+await acaoPed(pedBl, "cancelar", vendBl);
+const saiuBl = await chamar("DELETE", "/user", compBl.token, { password: "senha123" });
+ok("exclusão (18C): depois de cancelar, o comprador exclui a conta (204) e o pedido cancelado fica com a parte nula", saiuBl.status === 204 && !existe(compBl.email) &&
+  sql(`select coalesce("compradorId", 'null') || '|' || status from "PedidoProduto" where id = '${pedBl}'`) === "null|CANCELADO");
+ok("exclusão (18C): sem pedido aberto, o vendedor também exclui a conta (204)", (await chamar("DELETE", "/user", vendBl.token, { password: "senha123" })).status === 204 && !existe(vendBl.email));
+
+// check:estoque (18C): limpo, e reprova uma escrita em Produto fora do repositório (arquivo temporário em scripts/, apagado no fim)
+const checkEstoque = () => {
+  try { return { ok: true, saida: execFileSync("docker", ["compose", "-f", COMPOSE_FILE, "exec", "-T", "backend", "npm", "run", "-s", "check:estoque"], { encoding: "utf8" }) }; }
+  catch (e) { return { ok: false, saida: `${e.stdout ?? ""}` }; }
+};
+const limpoEstoque = checkEstoque();
+const violacao = new URL("../backend/scripts/_violacao-estoque.ts", import.meta.url).pathname;
+writeFileSync(violacao, 'export const v = (p: any) => p.produto.update({ where: { id: "x" }, data: { estoque: 99 } });\n');
+let reprovou;
+try { reprovou = checkEstoque(); } finally { unlinkSync(violacao); }
+ok("check:estoque: passa no código de hoje e reprova uma escrita em Produto fora do produto.repository", limpoEstoque.ok && !reprovou.ok &&
+  reprovou.saida.includes("_violacao-estoque.ts") && checkEstoque().ok, reprovou.saida.slice(0, 160));
 
 // estoque editado x venda (D6)
 const pS = prodSql(vendA.id, "Estoque lido E2E", 10, 5);
@@ -1765,6 +1924,44 @@ await dComp.getByRole("button", { name: "Sim, confirmar" }).click();
 await dComp.getByText("Compra · Concluído").waitFor({ timeout: 8000 }).catch(() => {});
 ok("pedidos (tela): confirmar o recebimento, com confirmação, conclui e paga o vendedor", await dComp.getByText("Compra · Concluído").isVisible() &&
   saldoDe(vendA.email) === saldoVendT + 25);
+// 18C: o pedido concluído oferece a avaliação. O comprador avalia o vendedor com a técnica e a comportamental
+const notaTecPed = dComp.getByRole("radiogroup", { name: /^Nota técnica para / });
+const notaCompPed = dComp.getByRole("radiogroup", { name: /^Nota comportamental para / });
+await notaTecPed.waitFor({ timeout: 8000 }).catch(() => {});
+ok("avaliações do pedido (tela): o pedido concluído oferece as duas notas, com o envio desabilitado sem elas", await notaTecPed.isVisible() && await notaCompPed.isVisible() &&
+  await dComp.getByRole("button", { name: "Enviar avaliação" }).isDisabled() && await dComp.getByText("Produto como foi anunciado").isVisible());
+await pC.keyboard.press("Escape");
+await comprasTela.getByRole("button", { name: /Vaso tela E2E/ }).getByText(/Não avaliado/).waitFor({ timeout: 8000 }).catch(() => {});
+ok("avaliações do pedido (tela): o card da compra concluída mostra Não avaliado", await comprasTela.getByRole("button", { name: /Vaso tela E2E/ }).getByText(/Não avaliado/).isVisible());
+await comprasTela.getByRole("button", { name: /Vaso tela E2E/ }).click();
+await notaTecPed.getByRole("radio", { name: "5 estrelas" }).click();
+await notaCompPed.getByRole("radio", { name: "4 estrelas" }).click();
+await dComp.getByLabel("Comentário (opcional)").fill("Chegou direitinho.");
+await dComp.getByRole("button", { name: "Enviar avaliação" }).click();
+await dComp.getByText("Sua avaliação").waitFor({ timeout: 8000 }).catch(() => {});
+ok("avaliações do pedido (tela): o comprador avalia e vê a própria avaliação, com a geral (5 e 4 dão 5) e as duas dimensões", await dComp.getByText("Sua avaliação").isVisible() &&
+  await dComp.getByRole("img", { name: "5 de 5 estrelas" }).first().isVisible() && await dComp.getByRole("img", { name: "4 de 5 estrelas" }).first().isVisible() &&
+  await dComp.getByText("Chegou direitinho.").isVisible());
+await pC.keyboard.press("Escape");
+await comprasTela.getByRole("button", { name: /Vaso tela E2E/ }).getByText(/Concluído/).waitFor({ timeout: 8000 }).catch(() => {});
+ok("avaliações do pedido (tela): depois de avaliar, o card mostra Concluído", await comprasTela.getByRole("button", { name: /Vaso tela E2E/ }).getByText(/Concluído/).isVisible());
+// o vendedor vê o card como Não avaliado, vê a avaliação que recebeu e avalia o comprador só com a comportamental
+const { c: ctxVAv, p: pVAv } = await contextoPed(vendA.email);
+await pVAv.goto(B + "/produtos"); await tituloProdutos(pVAv);
+const cardVendaAv = pVAv.getByRole("region", { name: "Suas vendas" }).getByRole("button", { name: /Vaso tela E2E/ });
+ok("avaliações do pedido (tela): o card da venda concluída mostra Não avaliado para o vendedor", await cardVendaAv.getByText(/Não avaliado/).isVisible());
+await cardVendaAv.click();
+const dVendAv = pVAv.getByRole("dialog", { name: "Pedido de Vaso tela E2E" });
+await dVendAv.getByText(/^Avaliação de /).waitFor({ timeout: 8000 }).catch(() => {});
+const notaVendAv = dVendAv.getByRole("radiogroup", { name: /^Nota comportamental para / });
+ok("avaliações do pedido (tela): o vendedor vê a avaliação recebida e só a nota comportamental para o comprador", await dVendAv.getByText(/^Avaliação de /).isVisible() &&
+  await dVendAv.getByRole("img", { name: "5 de 5 estrelas" }).first().isVisible() && (await dVendAv.getByRole("radiogroup", { name: /^Nota técnica para / }).count()) === 0 && await notaVendAv.isVisible());
+await notaVendAv.getByRole("radio", { name: "3 estrelas" }).click();
+await dVendAv.getByRole("button", { name: "Enviar avaliação" }).click();
+await dVendAv.getByText("Sua avaliação").waitFor({ timeout: 8000 }).catch(() => {});
+ok("avaliações do pedido (tela): o vendedor avalia o comprador", await dVendAv.getByText("Sua avaliação").isVisible() && await dVendAv.getByRole("img", { name: "3 de 5 estrelas" }).first().isVisible());
+await ctxVAv.close();
+// a página do pedido segue sem erro de JavaScript (o contexto reporta em pageErrors)
 await pC.keyboard.press("Escape");
 // a Empresa cancela a venda do Livro pela tela
 const { c: ctxB, p: pBt } = await contextoPed(vendB.email);
