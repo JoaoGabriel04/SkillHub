@@ -7,6 +7,7 @@ import { completeProfileSchema, type CompleteProfileInput } from "../auth/auth.s
 import { destroyAsset, uploadBuffer } from "../../configs/cloudinary.js";
 import servicoService from "../servico/servico.service.js";
 import produtoService from "../produto/produto.service.js";
+import pedidoService from "../pedido/pedido.service.js";
 
 // Token válido de uma conta que não existe mais (ex.: excluída em outra aba): 401, como em
 // /auth/me e /auth/refresh — o front tenta o refresh, ele falha e a sessão é encerrada.
@@ -96,7 +97,9 @@ const userService = {
       if (!(await bcrypt.compare(password, user.password))) throw new AppError("Senha incorreta", 403);
     }
     // depois da senha, para o 409 não dizer nada a quem não a tem. Pedidos abertos e candidaturas pendentes caem em cascata.
-    if (await servicoService.temPedidoEmAndamento(userId))
+    // Fase 18C: o mesmo vale para pedido de produto aberto (aguardando envio ou enviado), como comprador ou vendedor;
+    // concluídos e cancelados ficam (as partes viram null).
+    if ((await servicoService.temPedidoEmAndamento(userId)) || (await pedidoService.temPedidoAberto(userId)))
       throw new AppError("Conclua ou cancele seus pedidos em andamento antes de excluir a conta", 409);
 
     // banco primeiro: se falhar, nada foi apagado. Os arquivos usam public_id fixo por usuário
