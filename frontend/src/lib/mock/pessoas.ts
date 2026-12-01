@@ -2,6 +2,7 @@ import type { User } from "@/types/user";
 
 // ⚠️ DADOS DE EXEMPLO — pessoas que aparecem nos mockups (designs/New *.png).
 // Quando os models existirem, o backend devolve o autor já resumido neste formato.
+// Conferido na 18C: ainda é usado pelo lib/mock/comunidade.ts (a Comunidade só vira real na Fase 19). Não apagar antes disso.
 export type AutorResumo = Pick<User, "id" | "fullName" | "urlPhoto">;
 
 // Fotos do Unsplash (licença livre); o domínio está liberado em next.config.ts.

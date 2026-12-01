@@ -9,11 +9,13 @@ import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { Avatar } from "@/components/app/avatar";
 import { creditos, FotoDoPedido, nomeDoPedido } from "@/components/app/pedido-foto";
 import { ProfileDialog } from "@/components/app/perfil/profile-dialog";
+import { SecaoAvaliacao } from "@/components/app/secao-avaliacao";
 import { CtaButton } from "@/components/ui/cta-button";
 import { getApiErrorMessage } from "@/lib/api";
 import { atualizarUsuario } from "@/lib/creditos";
 import { cancelarPedido, chavePedido, confirmarRecebimento, enviarPedido, getContatoPedido, getPedido, revalidarPedidos } from "@/lib/pedidos";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth-store";
 import type { PedidoDetalhe, PedidoResumo } from "@/types/pedido";
 
 type Props = { pedidoId: string; resumo?: PedidoResumo; open: boolean; onOpenChange: (open: boolean) => void };
@@ -62,6 +64,7 @@ function LinhaDoTempo({ pedido }: { pedido: PedidoDetalhe }) {
 // - vendedor: marcar como enviado (ou entregue) e cancelar (antes ou depois do envio).
 // A outra parte aparece só com nome, foto, cidade e bairro. O telefone só chega ao navegador no clique do contato.
 export function PedidoDetalheDialog({ pedidoId, resumo, open, onOpenChange }: Props) {
+  const usuario = useAuthStore((s) => s.user);
   const { data: pedido, error, mutate } = useSWR(chavePedido(pedidoId), () => getPedido(pedidoId));
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -187,6 +190,17 @@ export function PedidoDetalheDialog({ pedidoId, resumo, open, onOpenChange }: Pr
               </CtaButton>
             )}
           </Secao>
+
+          {pedido.status === "Concluído" && usuario && (
+            <SecaoAvaliacao
+              origem="pedido"
+              id={pedido.id}
+              usuarioId={usuario.id}
+              outro={pedido.outraParte}
+              avaliaOTalento={comprador}
+              aoAvaliar={revalidarPedidos}
+            />
+          )}
 
           {(podeCancelar || podeConfirmar || podeEnviar) && (
             <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-foreground/10 pt-4 font-secondary">
