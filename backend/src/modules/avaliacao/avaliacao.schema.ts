@@ -1,11 +1,20 @@
 import { z } from "zod";
 
-export const avaliarSchema = z.object({
-  nota: z
-    .number({ error: "Escolha uma nota de 1 a 5" })
+const nota = (mensagem: string) =>
+  z
+    .number({ error: mensagem })
     .int("A nota precisa ser um número inteiro de 1 a 5")
     .min(1, "A nota precisa ser de 1 a 5")
-    .max(5, "A nota precisa ser de 1 a 5"),
+    .max(5, "A nota precisa ser de 1 a 5");
+
+// Fase 18C: a nota ganha duas dimensões (PDF, Seção 6: avaliações técnicas e comportamentais).
+// - notaComportamental: sempre.
+// - notaTecnica: só quando se avalia quem prestou o serviço ou vendeu o produto; para cliente e comprador ela não existe.
+//   Quem exige ou recusa a técnica é o avaliacao.service, que sabe quem está sendo avaliado.
+// A nota geral (Avaliacao.nota) não vem do corpo: o service a calcula.
+export const avaliarSchema = z.object({
+  notaTecnica: nota("A nota técnica precisa ser um número de 1 a 5").nullable().optional(),
+  notaComportamental: nota("Escolha uma nota comportamental de 1 a 5"),
   // opcional; vazio vira null
   comentario: z
     .string()

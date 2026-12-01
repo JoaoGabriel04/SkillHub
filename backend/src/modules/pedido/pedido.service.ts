@@ -36,6 +36,8 @@ function toPedidoResumo(p: PedidoComPartes, eu: string) {
     outrosItens: Math.max(0, p.itens.length - 1),
     capaUrl: p.itens[0]?.imagemUrl ?? null,
     outraParte: outra ? toAutorResumo(outra) : null,
+    // Fase 18C: concluído, a outra parte ainda existe e eu ainda não avaliei
+    avaliacaoPendente: p.status === "CONCLUIDO" && outra !== null && !p.avaliacoes.some((a) => a.avaliadorId === eu),
   };
 }
 
@@ -123,6 +125,9 @@ const pedidoService = {
     });
     return Promise.all((await pedidoRepository.buscarVarios(ids)).map((p) => toPedidoDetalhe(p, eu)));
   },
+
+  // Fase 18C: a exclusão de conta é bloqueada (409) com pedido de produto aberto, como já é com serviço em andamento
+  temPedidoAberto: async (userId: string) => (await pedidoRepository.contarAbertos(userId)) > 0,
 
   listar: async (eu: string, papel: "compradorId" | "vendedorId", { limit, cursor }: ListarPedidosInput) => {
     const linhas = await pedidoRepository.listar(papel, eu, limit, cursor);
