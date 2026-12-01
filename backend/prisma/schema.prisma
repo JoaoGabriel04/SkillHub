@@ -48,6 +48,7 @@ model User {
   transacoes           TransacaoCredito[] @relation("Transacoes")
   avaliacoesFeitas     Avaliacao[] @relation("AvaliacoesFeitas")
   avaliacoesRecebidas  Avaliacao[] @relation("AvaliacoesRecebidas")
+  postagensPublicadas Postagem[] @relation("PostagensPublicadas")
   produtosVendidos     Produto[] @relation("ProdutosVendidos")
   compras              PedidoProduto[] @relation("Compras")
   vendas               PedidoProduto[] @relation("Vendas")
@@ -152,6 +153,37 @@ model TransacaoCredito {
 
   @@index([userId, createdAt])
   @@index([pedidoId])
+}
+
+// Postagens da Comunidade (Fase 19A): texto livre por tipo, com limite diário, busca e tag no servidor
+enum TipoPostagem {
+  FEED
+  DUVIDA
+  EVENTO
+  HISTORIA
+}
+
+enum TagComunica {
+  DOACOES
+  EMPREGOS
+  EVENTOS
+  MINI_CURSOS
+}
+
+model Postagem {
+  id           String           @id @default(uuid())
+  tipo         TipoPostagem
+  titulo       String?          // opcional, com restrições por tipo (8 a 120 para Dúvida, 5 a 80 para EVENTO/HISTORIA, proibido para FEED)
+  conteudo     String           // 10 a 1000 genericamente; restrições por tipo no service
+  tags         TagComunica[]    // de 0 a 3 itens, sem repetição
+  dataEvento   DateTime?        // só para tipo EVENTO, obrigatória e deve ser futura
+  autorId      String
+  autor        User             @relation("PostagensPublicadas", fields: [autorId], references: [id], onDelete: Cascade)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([tipo, createdAt])
+  @@index([autorId])
 }
 
 // Avaliações entre as partes de um pedido concluído (Fase 17D): o autor avalia o colaborador e vice-versa,
