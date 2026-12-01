@@ -156,21 +156,30 @@ model TransacaoCredito {
 
 // Avaliações entre as partes de um pedido concluído (Fase 17D): o autor avalia o colaborador e vice-versa,
 // uma vez cada. A média é calculada na consulta (nada fica guardado no User).
+// Fase 18C: a origem também pode ser um pedido de produto (pedidoId). Cada linha tem no máximo uma origem
+// (regra do avaliacao.service); as duas nulas são uma origem que foi removida.
 model Avaliacao {
   id           String   @id @default(uuid())
   // Os dois ficam nulos quando o pedido ou a conta de quem avaliou somem: a avaliação continua contando para o avaliado
   servicoId    String?
   servico      Servico? @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+  pedidoId     String?
+  pedido       PedidoProduto? @relation(fields: [pedidoId], references: [id], onDelete: SetNull)
   avaliadorId  String?
   avaliador    User?    @relation("AvaliacoesFeitas", fields: [avaliadorId], references: [id], onDelete: SetNull)
   avaliadoId   String
   avaliado     User     @relation("AvaliacoesRecebidas", fields: [avaliadoId], references: [id], onDelete: Cascade)
-  nota         Int      // 1 a 5
+  nota         Int      // 1 a 5: o resumo geral. Com as dimensões, é a média arredondada das notas dadas
+  // Fase 18C (aditivas, 1 a 5): a técnica só existe quando se avalia o talento ou o vendedor; linhas antigas ficam nulas
+  notaTecnica        Int?
+  notaComportamental Int?
   comentario   String?
   createdAt    DateTime @default(now())
 
   @@unique([servicoId, avaliadorId])
+  @@unique([pedidoId, avaliadorId])
   @@index([avaliadoId])
+  @@index([pedidoId])
 }
 
 // Loja de produtos (Fase 18A). Preço em créditos; o estoque só é escrito pelo produto.repository.
@@ -246,6 +255,7 @@ model PedidoProduto {
   observacao   String?             // até 300
   canceladoPor ParteDoPedido?
   itens        ItemPedido[]
+  avaliacoes   Avaliacao[]         // Fase 18C: as até duas avaliações entre as partes
   createdAt    DateTime            @default(now())
   enviadoEm    DateTime?
   concluidoEm  DateTime?           // KPI: volume de transações concluídas e renda gerada (total)
