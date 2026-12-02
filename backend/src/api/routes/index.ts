@@ -7,6 +7,7 @@ import creditoRouter from "./credito.route.js";
 import usuarioRouter from "./usuario.route.js";
 import produtoRouter from "./produto.route.js";
 import pedidoRouter from "./pedido.route.js";
+import postagemRouter from "./postagem.route.js";
 
 const apiRouter = Router();
 
@@ -22,5 +23,6 @@ apiRouter.use("/creditos", creditoRouter);
 apiRouter.use("/usuarios", usuarioRouter);
 apiRouter.use("/produtos", produtoRouter);
 apiRouter.use("/pedidos", pedidoRouter);
+apiRouter.use("/postagens", postagemRouter);
 
 export default apiRouter;
