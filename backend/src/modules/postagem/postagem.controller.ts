@@ -1,50 +1,44 @@
-import { Request, Response } from "express";
-import { Prisma } from "@prisma/client";
-import { criarPostagem, listarPostagens, obterPostagem, deletarPostagem } from "./postagem.service.js";
+import type { Request, Response } from "express";
+import { ZodError } from "zod";
+import { AppError } from "../../utils/AppError.js";
+import postagemService from "./postagem.service.js";
+import { criarPostagemSchema, listarPostagensSchema } from "./postagem.schema.js";
 
-export async function handleCriarPostagem(req: Request, res: Response) {
-  try {
-    const autorId = req.userId!;
-    const postagem = await criarPostagem(autorId, req.body);
-    return res.status(201).json(postagem);
-  } catch (error: any) {
-    const status = error.status || 500;
-    const message = error.message || "Erro ao criar postagem";
-    return res.status(status).json({ error: message });
+function handleError(res: Response, err: unknown) {
+  if (err instanceof AppError) return res.status(err.statusCode).json({ error: err.message });
+  if (err instanceof ZodError) {
+    const details = err.issues.map((issue) => ({ field: issue.path.join(".") || "(corpo da requisição)", message: issue.message }));
+    return res.status(400).json({ error: "Dados inválidos", details });
   }
+  console.error("[postagem]", err);
+  return res.status(500).json({ error: "Erro interno do servidor" });
 }
 
-export async function handleListarPostagens(req: Request, res: Response) {
-  try {
-    const result = await listarPostagens({
-      tipo: req.query.tipo as string,
-      tag: typeof req.query.tag === "string" ? req.query.tag : undefined,
-      busca: req.query.busca as string,
-      limit: Number(req.query.limit),
-      cursor: req.query.cursor as string,
-    });
-    return res.json(result);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message || "Erro ao listar postagens" });
-  }
-}
+const postagemController = {
+  criar: async (req: Request, res: Response) => {
+    try {
+      res.status(201).json({ postagem: await postagemService.criar(req.userId!, criarPostagemSchema.parse(req.body ?? {})) });
+    } catch (err) { handleError(res, err); }
+  },
 
-export async function handleObterPostagem(req: Request, res: Response) {
-  try {
-    const postagem = await obterPostagem(req.params.id);
-    return res.json(postagem);
-  } catch (error: any) {
-    const status = error.status || 500;
-    return res.status(status).json({ error: error.message });
-  }
-}
+  listar: async (req: Request, res: Response) => {
+    try {
+      res.json(await postagemService.listar(req.userId!, listarPostagensSchema.parse(req.query)));
+    } catch (err) { handleError(res, err); }
+  },
 
-export async function handleDeletarPostagem(req: Request, res: Response) {
-  try {
-    const result = await deletarPostagem(req.params.id, req.userId!);
-    return res.json(result);
-  } catch (error: any) {
-    const status = error.status || 500;
-    return res.status(status).json({ error: error.message });
-  }
-}
+  obter: async (req: Request, res: Response) => {
+    try {
+      res.json({ postagem: await postagemService.obter(req.userId!, String(req.params.id)) });
+    } catch (err) { handleError(res, err); }
+  },
+
+  excluir: async (req: Request, res: Response) => {
+    try {
+      await postagemService.excluir(req.userId!, String(req.params.id));
+      res.status(204).end();
+    } catch (err) { handleError(res, err); }
+  },
+};
+
+export default postagemController;

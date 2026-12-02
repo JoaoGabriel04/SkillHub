@@ -1,19 +1,15 @@
 import { Router } from "express";
+import postagemController from "../../modules/postagem/postagem.controller.js";
 import { authenticate } from "../../middlewares/authenticate.js";
-import {
-  handleCriarPostagem,
-  handleListarPostagens,
-  handleObterPostagem,
-  handleDeletarPostagem,
-} from "../../modules/postagem/postagem.controller.js";
 
-const router = Router();
+// Comunidade (Fase 19A): só para quem está logado
+const postagemRouter = Router();
 
-router.use(authenticate); // todas as rotas exigem login (comunidade é só logado)
+postagemRouter.use(authenticate);
 
-router.post("/", handleCriarPostagem);
-router.get("/", handleListarPostagens);
-router.get("/:id", handleObterPostagem);
-router.delete("/:id", handleDeletarPostagem);
+postagemRouter.post("/", postagemController.criar);
+postagemRouter.get("/", postagemController.listar);
+postagemRouter.get("/:id", postagemController.obter);
+postagemRouter.delete("/:id", postagemController.excluir);
 
-export default router;
+export default postagemRouter;

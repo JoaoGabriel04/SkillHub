@@ -1,201 +1,76 @@
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { AppError } from "../../utils/AppError.js";
+import { toAutorResumo } from "../../utils/autorResumo.js";
+import { API_DO_TIPO, ROTULO_TAG, tagDoRotulo, TIPO_DA_API } from "./postagem.map.js";
+import postagemRepository, { type PostagemComAutor } from "./postagem.repository.js";
+import type { CriarPostagemInput, ListarPostagensInput } from "./postagem.schema.js";
 
-export async function criarPostagem(autorId: string, dados: {
-  tipo: string;
-  titulo?: string;
-  conteudo: string;
-  tags?: string[];
-  dataEvento?: Date;
-}) {
-  const usuario = await prisma.user.findUnique({
-    where: { id: autorId },
-  });
+const LIMITE_DIARIO = 10;
+const naoEncontrada = () => new AppError("Postagem não encontrada", 404);
+// só Colaborador e Empresa criam evento (Seção 6, decisão 1)
+const PERFIS_DE_EVENTO = ["Colaborador", "Empresa"];
 
-  if (!usuario) {
-    throw new AppError(404, "Usuário não encontrado");
-  }
+const toResposta = (p: PostagemComAutor, usuarioId: string) => ({
+  id: p.id,
+  tipo: API_DO_TIPO[p.tipo],
+  titulo: p.titulo,
+  conteudo: p.conteudo,
+  tags: p.tags.map((t) => ROTULO_TAG[t]),
+  dataEvento: p.dataEvento?.toISOString() ?? null,
+  createdAt: p.createdAt.toISOString(),
+  autor: toAutorResumo(p.autor),
+  minha: p.autorId === usuarioId,
+});
 
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const amanha = new Date(hoje);
-  amanha.setDate(amanha.getDate() + 1);
+const postagemService = {
+  async criar(usuarioId: string, dados: CriarPostagemInput) {
+    const usuario = await postagemRepository.perfil(usuarioId);
+    if (!usuario) throw new AppError("Usuário não encontrado", 401);
+    if (!usuario.profileComplete) throw new AppError("Complete seu perfil para publicar", 403);
+    if (dados.tipo === "evento" && !PERFIS_DE_EVENTO.includes(usuario.perfil ?? ""))
+      throw new AppError("Só colaboradores e empresas publicam eventos", 403);
 
-  const countHoje = await prisma.postagem.count({
-    where: {
-      autorId,
-      createdAt: {
-        gte: hoje,
-        lt: amanha,
-      },
-    },
-  });
-
-  if (countHoje >= 10) {
-    throw new AppError(409, "Limite diário de 10 postagens excedido. Tente amanhã.");
-  }
-
-  const tipo = dados.tipo as "FEED" | "DUVIDA" | "EVENTO" | "HISTORIA";
-
-  if (tipo === "FEED") {
-    if (dados.titulo) {
-      throw new AppError(400, "Postagem do tipo FEED não pode ter título");
-    }
-    if (dados.conteudo.length < 10 || dados.conteudo.length > 1000) {
-      throw new AppError(400, "Postagem do tipo FEED deve ter entre 10 e 1000 caracteres");
-    }
-  } else if (tipo === "DUVIDA") {
-    if (!dados.titulo) {
-      throw new AppError(400, "Postagem do tipo DUVIDA deve ter título");
-    }
-    if (dados.titulo.length < 8 || dados.titulo.length > 120) {
-      throw new AppError(400, "Postagem do tipo DUVIDA título deve ter entre 8 e 120 caracteres");
-    }
-    if (dados.conteudo && dados.conteudo.length > 500) {
-      throw new AppError(400, "Postagem do tipo DUVIDA conteúdo deve ter no máximo 500 caracteres");
-    }
-  } else if (tipo === "EVENTO") {
-    if (!dados.titulo) {
-      throw new AppError(400, "Postagem do tipo EVENTO deve ter título");
-    }
-    if (dados.titulo.length < 5 || dados.titulo.length > 80) {
-      throw new AppError(400, "Postagem do tipo EVENTO título deve ter entre 5 e 80 caracteres");
-    }
-    if (!dados.dataEvento) {
-      throw new AppError(400, "Postagem do tipo EVENTO deve ter dataEvento");
-    }
-    const dataEvento = new Date(dados.dataEvento);
-    if (dataEvento <= new Date()) {
-      throw new AppError(400, "dataEvento deve ser no futuro");
-    }
-    if (dados.conteudo && dados.conteudo.length > 500) {
-      throw new AppError(400, "Postagem do tipo EVENTO conteúdo deve ter no máximo 500 caracteres");
-    }
-  } else if (tipo === "HISTORIA") {
-    if (!dados.titulo) {
-      throw new AppError(400, "Postagem do tipo HISTORIA deve ter título");
-    }
-    if (dados.titulo.length < 5 || dados.titulo.length > 80) {
-      throw new AppError(400, "Postagem do tipo HISTORIA título deve ter entre 5 e 80 caracteres");
-    }
-    if (dados.conteudo.length < 20 || dados.conteudo.length > 1000) {
-      throw new AppError(400, "Postagem do tipo HISTORIA conteúdo deve ter entre 20 e 1000 caracteres");
-    }
-  }
-
-  const tagsValidas: string[] = dados.tags || [];
-  const enumTags = ["DOACOES", "EMPREGOS", "EVENTOS", "MINI_CURSOS"] as const;
-  for (const tag of tagsValidas) {
-    if (!enumTags.includes(tag as any)) {
-      throw new AppError(400, `Tag inválida: ${tag}`);
-    }
-  }
-  if (tagsValidas.length > 3) {
-    throw new AppError(400, "Máximo de 3 tags por postagem");
-  }
-  if (new Set(tagsValidas).size !== tagsValidas.length) {
-    throw new AppError(400, "Tags não podem ter repetição");
-  }
-
-  const postagem = await prisma.postagem.create({
-    data: {
-      tipo: dados.tipo,
-      titulo: dados.titulo,
+    const criada = await postagemRepository.criarComLimite(usuarioId, LIMITE_DIARIO, new Date(Date.now() - 24 * 3_600_000), {
+      tipo: TIPO_DA_API[dados.tipo],
+      titulo: dados.titulo ?? null,
       conteudo: dados.conteudo,
-      tags: tagsValidas,
-      dataEvento: dados.dataEvento ? new Date(dados.dataEvento) : null,
-      autorId,
-    },
-  });
+      tags: dados.tags.map(tagDoRotulo),
+      dataEvento: dados.tipo === "evento" ? dados.dataEvento : null,
+      autorId: usuarioId,
+    });
+    if (!criada) throw new AppError(`Limite de ${LIMITE_DIARIO} postagens a cada 24 horas atingido`, 429);
+    return toResposta(criada, usuarioId);
+  },
 
-  return postagem;
-}
-
-export async function listarPostagens(filters: {
-  tipo?: string;
-  tag?: string;
-  busca?: string;
-  limit?: number;
-  cursor?: string;
-}) {
-  const where: any = {};
-
-  if (filters.tipo) {
-    where.tipo = filters.tipo;
-  }
-
-  if (filters.tag) {
-    where.tags = {
-      hasSome: filters.tag,
-    };
-  }
-
-  if (filters.busca) {
-    where.OR = [
-      { titulo: { contains: filters.busca, mode: "insensitive" } },
-      { conteudo: { contains: filters.busca, mode: "insensitive" } },
+  async listar(usuarioId: string, { tipo, tag, busca, limit, cursor }: ListarPostagensInput) {
+    const e: Prisma.PostagemWhereInput[] = [
+      // evento que já passou não aparece (começo do dia de hoje, em UTC)
+      { OR: [{ tipo: { not: "EVENTO" } }, { dataEvento: { gte: new Date(new Date().toISOString().slice(0, 10)) } }] },
     ];
-  }
+    if (tipo) e.push({ tipo: TIPO_DA_API[tipo] });
+    if (tag) e.push({ tags: { has: tagDoRotulo(tag) } });
+    if (busca) e.push({ OR: [{ titulo: { contains: busca, mode: "insensitive" } }, { conteudo: { contains: busca, mode: "insensitive" } }] });
 
-  const take = filters.limit ? Math.min(filters.limit, 50) : 20;
+    const ordem: Prisma.PostagemOrderByWithRelationInput[] =
+      tipo === "evento" ? [{ dataEvento: "asc" }, { id: "asc" }] : [{ createdAt: "desc" }, { id: "desc" }];
+    const linhas = await postagemRepository.listar({ AND: e }, ordem, limit, cursor);
+    const pagina = linhas.slice(0, limit);
+    return { postagens: pagina.map((p) => toResposta(p, usuarioId)), nextCursor: linhas.length > limit ? pagina[pagina.length - 1].id : null };
+  },
 
-  const postagens = await prisma.postagem.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take,
-    include: {
-      autor: {
-        select: {
-          id: true,
-          nome: true,
-          foto: true,
-        },
-      },
-    },
-  });
+  async obter(usuarioId: string, id: string) {
+    const p = await postagemRepository.buscar(id);
+    if (!p) throw naoEncontrada();
+    return toResposta(p, usuarioId);
+  },
 
-  return {
-    postagens,
-  };
-}
+  async excluir(usuarioId: string, id: string) {
+    const { count } = await postagemRepository.excluirDoAutor(id, usuarioId);
+    if (count === 0) {
+      if (!(await postagemRepository.buscar(id))) throw naoEncontrada();
+      throw new AppError("Só quem publicou pode excluir", 403);
+    }
+  },
+};
 
-export async function obterPostagem(id: string) {
-  const postagem = await prisma.postagem.findUnique({
-    where: { id },
-    include: {
-      autor: {
-        select: {
-          id: true,
-          nome: true,
-          foto: true,
-        },
-      },
-    },
-  });
-
-  if (!postagem) {
-    throw new AppError(404, "Postagem não encontrada");
-  }
-
-  return postagem;
-}
-
-export async function deletarPostagem(id: string, autorId: string) {
-  const postagem = await prisma.postagem.findUnique({
-    where: { id },
-  });
-
-  if (!postagem) {
-    throw new AppError(404, "Postagem não encontrada");
-  }
-
-  if (postagem.autorId !== autorId) {
-    throw new AppError(403, "Somente o autor pode excluir a postagem");
-  }
-
-  await prisma.postagem.delete({
-    where: { id },
-  });
-
-  return { message: "Postagem excluída com sucesso" };
-}
+export default postagemService;

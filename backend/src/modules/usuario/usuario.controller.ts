@@ -14,14 +14,6 @@ const usuarioController = {
       res.json(await usuarioService.resumo(String(req.params.id)));
     } catch (err) { handleError(res, err); }
   },
-
-  listarColaboradores: async (req: Request, res: Response) => {
-    try {
-      // TODO: Implementar listagem de colaboradores com filtro por perfil
-      // TODO: Enriquecer com mediaETotal de avaliações
-      return res.json([]);
-    } catch (err) { handleError(res, err); }
-  },
 };
 
 export default usuarioController;

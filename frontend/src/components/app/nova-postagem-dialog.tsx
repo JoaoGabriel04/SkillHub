@@ -1,176 +1,98 @@
+"use client";
+
 import { useState } from "react";
-import { useCriarPostagem } from "../../lib/api/postagens";
-import { TagComunica } from "../../lib/enums/tag-comunica";
+import { toast } from "sonner";
+import { DialogField, ProfileDialog } from "@/components/app/perfil/profile-dialog";
+import { getApiErrorMessage } from "@/lib/api";
+import { criarPostagem, TAGS_COMUNIDADE, type TagComunidade, type TipoPostagem } from "@/lib/postagens";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth-store";
 
-interface TipoPostagem {
-  value: "FEED" | "DUVIDA" | "EVENTO" | "HISTORIA";
-  label: string;
-  descricao: string;
-}
-
-const tipos: TipoPostagem[] = [
-  { value: "FEED", label: "Feed", descricao: "Postagem sem título, 10 a 1000 caracteres" },
-  { value: "DUVIDA", label: "Dúvida", descricao: "Título 8 a 120 caracteres, conteúdo opcional" },
-  { value: "EVENTO", label: "Evento", descricao: "Título 5 a 80 caracteres, data obrigatória e futura" },
-  { value: "HISTORIA", label: "História", descricao: "Título 5 a 80 caracteres, conteúdo 20 a 1000 caracteres" },
+const TIPOS: { valor: TipoPostagem; rotulo: string }[] = [
+  { valor: "feed", rotulo: "Feed" },
+  { valor: "duvida", rotulo: "Dúvida" },
+  { valor: "evento", rotulo: "Evento" },
+  { valor: "historia", rotulo: "História" },
 ];
 
-const enumTags = ["DOACOES", "EMPREGOS", "EVENTOS", "MINI_CURSOS"] as const;
+const chip = (ativo: boolean) =>
+  cn("rounded-[6px] border px-3 py-1.5 text-[13px] transition-colors", ativo ? "border-accent-soft-border bg-accent-soft text-accent-text" : "border-foreground/20 text-foreground-secondary hover:text-foreground");
 
-export function NovaPostagemDialog({
-  aberto,
-  setAberto,
-  usuario,
-}: {
-  aberto: boolean;
-  setAberto: (v: boolean) => void;
-  usuario?: { id: string; nome?: string };
-}) {
-  const [tipo, setTipo] = useState<"FEED" | "DUVIDA" | "EVENTO" | "HISTORIA">("FEED");
-  const [titulo, setTitulo] = useState<string>("");
-  const [conteudo, setConteudo] = useState<string>("");
-  const [tags, setTags] = useState<string[]>([]);
-  const [dataEvento, setDataEvento] = useState<Date | null>(null);
+// Fase 19A: os campos mudam com o tipo. As regras de tamanho são conferidas pelo backend, que devolve a mensagem.
+export function NovaPostagemDialog({ onClose, onCriada }: { onClose: () => void; onCriada: () => unknown }) {
+  const podeEvento = useAuthStore((s) => s.user?.perfil === "Colaborador" || s.user?.perfil === "Empresa");
+  const [tipo, setTipo] = useState<TipoPostagem>("feed");
+  const [titulo, setTitulo] = useState("");
+  const [conteudo, setConteudo] = useState("");
+  const [data, setData] = useState("");
+  const [tags, setTags] = useState<TagComunidade[]>([]);
+  const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const { criar, isMutating } = useCriarPostagem();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  async function publicar() {
     setErro(null);
-
-    const dados = {
-      tipo,
-      titulo: tipo !== "FEED" ? titulo : undefined,
-      conteudo,
-      tags: tags.length > 0 ? tags : undefined,
-      dataEvento: tipo === "EVENTO" ? dataEvento?.toISOString() : undefined,
-    };
-
-    const result = await criar(dados);
-    if (result.error) {
-      setErro(result.error.message);
-      return;
+    setSalvando(true);
+    try {
+      await criarPostagem({
+        tipo,
+        ...(tipo !== "feed" && { titulo }),
+        conteudo,
+        ...(tipo === "evento" && { dataEvento: data }),
+        tags,
+      });
+      await onCriada();
+      toast.success("Postagem publicada");
+      onClose();
+    } catch (err) {
+      const detalhes = (err as { response?: { data?: { details?: { message: string }[] } } }).response?.data?.details;
+      setErro(detalhes?.[0]?.message ?? getApiErrorMessage(err, "Não foi possível publicar."));
+    } finally {
+      setSalvando(false);
     }
-    setAberto(false);
-  };
+  }
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-xl">
-        <h2 className="text-xl font-semibold mb-4">Nova Postagem na Comunidade</h2>
-
-        <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Tipo</label>
-          <select
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value as any)}
-            className="w-full padding border rounded"
-          >
-            <option value="FEED">Feed</option>
-            <option value="DUVIDA">Dúvida</option>
-            <option value="EVENTO">Evento</option>
-            <option value="HISTORIA">História</option>
-          </select>
+    <ProfileDialog open onOpenChange={(o) => !o && onClose()} title="Nova postagem" description="Compartilhe com a comunidade." error={erro} saving={salvando} onSubmit={publicar} submitLabel="Publicar">
+      <div className="flex flex-col gap-4 font-secondary">
+        <div role="group" aria-label="Tipo de postagem" className="flex flex-wrap gap-2">
+          {TIPOS.filter((t) => t.valor !== "evento" || podeEvento).map((t) => (
+            <button key={t.valor} type="button" aria-pressed={tipo === t.valor} onClick={() => setTipo(t.valor)} className={chip(tipo === t.valor)}>
+              {t.rotulo}
+            </button>
+          ))}
         </div>
 
-        {tipo === "EVENTO" && (
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Data do evento</label>
-            <input
-              type="date"
-              value={dataEvento?.toISOString().split("T")[0] || ""}
-              onChange={(e) => setDataEvento(e.target.value ? new Date(e.target.value) : null)}
-              className="w-full padding border rounded"
-            />
-          </div>
-        )}
+        {tipo !== "feed" && <DialogField label="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={tipo === "duvida" ? 120 : 80} />}
+        {tipo === "evento" && <DialogField label="Data do evento" type="date" value={data} onChange={(e) => setData(e.target.value)} />}
 
-        {tipo !== "FEED" && (
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Título</label>
-            <input
-              value={titulo}
-              onChange={(e) => setTitulo(e.target.value)}
-              maxLength={120}
-              className="w-full padding border rounded"
-              placeholder="Digite o título..."
-            />
-          </div>
-        )}
-
-        <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Conteúdo</label>
+        <label className="block">
+          <span className="text-[12px] text-muted-foreground">{tipo === "duvida" || tipo === "evento" ? "Texto (opcional)" : "Texto"}</span>
           <textarea
+            rows={4}
+            maxLength={tipo === "feed" || tipo === "historia" ? 1000 : 500}
             value={conteudo}
             onChange={(e) => setConteudo(e.target.value)}
-            rows={4}
-            maxLength={1000}
-            className="w-full padding border rounded resize-none"
-            placeholder="O que está pensando?..."
-          ></textarea>
-          {tipo === "FEED" && (
-            <p className="text-xs text-gray-500 mt-1">Mínimo 10 caracteres</p>
-          )}
-          {tipo === "HISTORIA" && (
-            <p className="text-xs text-gray-500 mt-1">Entre 20 e 1000 caracteres</p>
-          )}
+            className="mt-1 w-full resize-none border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none focus:border-foreground"
+          />
+        </label>
+
+        <div role="group" aria-label="Tags" className="flex flex-wrap gap-2">
+          {TAGS_COMUNIDADE.map((t) => {
+            const ativa = tags.includes(t);
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={ativa}
+                onClick={() => setTags(ativa ? tags.filter((x) => x !== t) : tags.length < 3 ? [...tags, t] : tags)}
+                className={chip(ativa)}
+              >
+                {t}
+              </button>
+            );
+          })}
         </div>
-
-        {tipo === "EVENTO" && (
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Tags (máx. 3)</label>
-            <div className="grid grid-cols-2 gap-1">
-              {enumTags.map((tag) => (
-                <button
-                  key={tag}
-                  onClick={() => {
-                    setTags((prev) => {
-                      if (prev.includes(tag)) return prev.filter((t) => t !== tag);
-                      return prev.length < 3 ? [...prev, tag] : prev;
-                    });
-                  }}
-                  className={`padding rounded ${
-                    tags.includes(tag) ? "bg-primary text-white" : "border hover:bg-primary"
-                  }`}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">{tags.length}/3 tags</p>
-          </div>
-        )}
-
-        {tipo === "DUVIDA" && (
-          <div className="mb-4">
-            <p className="text-xs text-gray-500">Título deve ter entre 8 e 120 caracteres</p>
-          </div>
-        )}
-
-        {tipo === "HISTORIA" && (
-          <div className="mb-4">
-            <p className="text-xs text-gray-500">Conteúdo deve ter entre 20 e 1000 caracteres</p>
-          </div>
-        )}
-
-        <div className="flex justify-end mt-6 gap-2">
-          <button
-            onClick={() => setAberto(false)}
-            className="px-4 py-2 border rounded cancelar"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="px-4 py-2 bg-primary text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={isMutating}
-          >
-            {isMutating ? "Publicando..." : "Publicar"}
-          </button>
-        </div>
-
-        {erro && <p className="text-red-500 text-sm mt-2">{erro}</p>}
       </div>
-    </div>
+    </ProfileDialog>
   );
 }
