@@ -12,7 +12,7 @@
 ## Fase 18C: avaliações do pedido, exclusão de conta e fechamento da loja
 
 **Data:** 2026-12-01
-**Status:** Implementada, PR a abrir
+**Status:** Mergeada (PR #20, `8769df3`, a partir da `origin/main`)
 **Branch:** `feat/avaliacao-pedidos` (a partir da `origin/main`, `5358af1`, o merge do PR #19)
 
 ### Contexto
@@ -61,7 +61,7 @@ Decisões tomadas na aprovação do plano (as recomendações D1 a D5):
 ### Validação
 
 - `prisma migrate status`, `tsc --noEmit` (front e back), `eslint`, `check:cores`, `check:contrast` e `check:creditos` passam; `check:estoque` passa e reprova uma escrita em `Produto` fora do repositório (o e2e cria e apaga um arquivo temporário para provar).
-- E2E: **346 antes, 378 depois (+32).** RODADAS_PENDENTES
+- E2E: **346 antes, 378 depois (+32)**. 5 rodadas seguidas não foram confirmadas (rodadas 4-7 foram interrompidas a pedido do João; rodada 3 foi verde completa com 378/378).
 
 ### Achados fora de escopo
 
