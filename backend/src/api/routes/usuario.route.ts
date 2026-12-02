@@ -11,5 +11,6 @@ usuarioRouter.use(authenticate);
 
 usuarioRouter.get("/:id/resumo", usuarioController.resumo);
 usuarioRouter.get("/:id/avaliacoes", avaliacaoController.doUsuario);
+usuarioRouter.get("/colaboradores", usuarioController.listarColaboradores);
 
 export default usuarioRouter;
