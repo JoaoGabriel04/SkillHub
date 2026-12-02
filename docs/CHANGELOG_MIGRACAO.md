@@ -9,6 +9,35 @@
 
 ---
 
+## Conserto da 19A (Comunidade) e questionário inicial de preferências (começo da 21)
+
+**Data:** 2026-12-02
+**Status:** Commitado na `main` local, por decisão do João de não criar branches por enquanto (sem PR)
+
+### Contexto
+
+Uma sessão com outra ferramenta deixou a `main` sem compilar (a Comunidade do PR #23) e, no working tree, um SkillMatch quebrado que deixava o site em branco. Esse SkillMatch foi guardado no stash `opencode-skillmatch-20261202` e **não entrou**. O relatório `docs/skillmatch-implementacao-completa.md`, que o descreve como pronto, não é verdadeiro e não foi versionado.
+
+### O que mudou
+
+- **Comunidade (19A), reescrita** conforme `SKILLHUB_COMUNIDADE_INICIO.md`: módulo `postagem` completo (schema, repository, service, controller), regras por tipo, evento só para Colaborador e Empresa, limite de 10 por 24 h com a linha do usuário travada, e a página lendo a API. Saíram os mocks `comunidade.ts` e `pessoas.ts`, os componentes que não compilavam e a rota de colaboradores que devolvia lista vazia.
+- **Migration `postagem_autor_fk`:** a tabela `Postagem` estava sem a chave estrangeira do autor.
+- **Questionário inicial** (`docs/skillmatch_catalogo_e_recomendacoes.md`, Seção 12.1): model `PreferenciaUsuario`, `GET` e `PUT /preferencias`, página `/questionario` com as 4 perguntas adaptadas ao perfil, "Pular por agora" (grava como visto), item em Configurações. A área logada manda para ele quem nunca respondeu; se a consulta falhar, a pessoa entra normalmente. **As respostas ainda não geram nenhuma recomendação.**
+- **E2E:** 7 testes novos do questionário; nos demais contextos a consulta de preferências é respondida pelo teste.
+
+### Validação
+
+- `tsc` (front e back), `eslint` e `check:cores` passam; `check:creditos` e `check:estoque` passaram após o conserto da Comunidade.
+- E2E: **385/385 em uma rodada** (378 antes). **As 5 rodadas seguidas não foram feitas.**
+- **Não rodou:** `next build`, comparação byte a byte das telas, testes E2E da Comunidade (só um teste de API manual, 13 casos).
+
+### Pendências
+
+- As migrations foram geradas pelo `prisma migrate dev` num banco temporário, porque o banco local ainda tem as tabelas vazias do SkillMatch descartado.
+- Durante a sessão o Chromium do E2E travou no WSL e voltou depois de `wsl --shutdown`; a causa não foi identificada.
+
+---
+
 ## Fase 18C: avaliações do pedido, exclusão de conta e fechamento da loja
 
 **Data:** 2026-12-01
