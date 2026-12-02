@@ -52,6 +52,21 @@ model User {
   produtosVendidos     Produto[] @relation("ProdutosVendidos")
   compras              PedidoProduto[] @relation("Compras")
   vendas               PedidoProduto[] @relation("Vendas")
+  preferencia          PreferenciaUsuario?
+}
+
+// Questionário inicial de preferências (docs/skillmatch_catalogo_e_recomendacoes.md, Seção 12.1). Uma linha por pessoa:
+// respondido ou pulado, os dois contam como "já visto". Serve de partida a frio para o SkillMatch.
+model PreferenciaUsuario {
+  userId         String   @id
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pulado         Boolean  @default(false)
+  areas          String[]
+  objetivos      String[]
+  especialidades String[]
+  atendimento    String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 // Link de "esqueci a senha": guarda só o hash SHA-256 do token enviado por e-mail

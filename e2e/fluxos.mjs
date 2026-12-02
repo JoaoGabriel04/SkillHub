@@ -42,6 +42,18 @@ const waitResetLink = async (email, before) => {
 };
 
 const browser = await chromium.launch();
+// Questionário inicial: a área logada manda para /questionario quem nunca respondeu. As contas dos outros testes não o
+// respondem, então nos contextos deles a consulta é respondida aqui. O fluxo real é testado no fim, sem este atalho.
+const contextoSemAtalho = browser.newContext.bind(browser);
+browser.newContext = async (opcoes) => {
+  const c = await contextoSemAtalho(opcoes);
+  await c.route("**/api/preferencias", (r) => r.request().method() !== "GET" ? r.continue() : r.fulfill({
+    status: 200, contentType: "application/json",
+    headers: { "access-control-allow-origin": process.env.E2E_BASE_URL ?? "http://localhost:3000", "access-control-allow-credentials": "true" },
+    body: JSON.stringify({ respondido: true, preferencia: null }),
+  }));
+  return c;
+};
 const ctx = await browser.newContext({ viewport: { width: 440, height: 956 } });
 const page = await ctx.newPage();
 const pageErrors = []; page.on("pageerror", (e) => pageErrors.push(e.message));
@@ -2094,6 +2106,34 @@ await outraAba.close();
 await page.getByPlaceholder("Email").fill("e2e.cliente@example.com"); await page.getByPlaceholder("Senha").fill(NOVA_SENHA);
 await entrarComErro("incorretos");
 ok("conta excluída não entra de novo", (await alertText()).includes("incorretos"), await alertText());
+
+// Questionário inicial de preferências: API e o fluxo de verdade (contexto sem o atalho do começo do arquivo)
+const tokenQ = await contaPerfil("questionario", "900.000.030-01", "colaborador");
+const respostasQ = { areas: ["Tecnologia"], objetivos: ["Explorar possibilidades"], especialidades: ["Back-end"], atendimento: ["Remoto"] };
+ok("questionário: sem token 401 e conta nova ainda não respondeu", (await chamar("GET", "/preferencias")).status === 401 &&
+  (await chamar("GET", "/preferencias", tokenQ)).corpo.respondido === false);
+const invalidasQ = [];
+for (const c of [{}, { ...respostasQ, areas: [] }, { ...respostasQ, areas: ["Culinária"] }, { ...respostasQ, especialidades: ["Elétrica"] }, { ...respostasQ, atendimento: [] }])
+  invalidasQ.push((await chamar("PUT", "/preferencias", tokenQ, c)).status);
+ok("questionário: vazio, opção inexistente e especialidade de área não marcada dão 400", invalidasQ.every((s) => s === 400), invalidasQ.join());
+const ctxQ = await contextoSemAtalho({ viewport: { width: 440, height: 956 } });
+await ctxQ.request.post(`${API}/api/auth/login`, { data: { email: "e2e.candidaturas.questionario@example.com", password: "senha123" } });
+const pQ = await ctxQ.newPage(); pQ.on("pageerror", (e) => pageErrors.push(e.message));
+await pQ.goto(B + "/servicos"); await pQ.waitForURL("**/questionario", { timeout: 15000 }).catch(() => {});
+ok("questionário (tela): quem não respondeu é levado a ele", pQ.url().endsWith("/questionario"), pQ.url());
+await pQ.getByRole("button", { name: "Tecnologia", exact: true }).click();
+await pQ.getByRole("button", { name: "Explorar possibilidades" }).click();
+ok("questionário (tela): sem a preferência de atendimento não salva", await pQ.getByRole("button", { name: "Salvar preferências" }).isDisabled());
+await pQ.getByRole("button", { name: "Back-end" }).click(); await pQ.getByRole("button", { name: "Remoto" }).click();
+await pQ.getByRole("button", { name: "Salvar preferências" }).click();
+await pQ.waitForURL("**/inicio", { timeout: 15000 }).catch(() => {});
+const gravadas = (await chamar("GET", "/preferencias", tokenQ)).corpo;
+ok("questionário (tela): salvar grava e leva ao Início", pQ.url().endsWith("/inicio") && gravadas.respondido === true && gravadas.preferencia.especialidades.join() === "Back-end", pQ.url());
+await pQ.goto(B + "/servicos"); await pQ.getByRole("heading", { name: "Serviços" }).first().waitFor({ timeout: 15000 }).catch(() => {});
+ok("questionário (tela): respondido, o site abre normalmente", pQ.url().endsWith("/servicos"), pQ.url());
+const puladas = await chamar("PUT", "/preferencias", tokenQ, { pulado: true });
+ok("questionário: pular grava e conta como respondido", puladas.status === 200 && puladas.corpo.respondido === true && puladas.corpo.preferencia.pulado === true);
+await ctxQ.close();
 
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();

@@ -34,7 +34,8 @@ export default function ConfiguracoesPage() {
   const itens: Item[] = [
     { label: "Editar Perfil", descricao: "Dados pessoais, foto e currículo", acao: (origem) => navigate("/perfil", { origin: origem }) },
     { label: "Aparência", descricao: "Tema claro, escuro ou do sistema", aparencia: true },
-    { label: "Notificações", descricao: "Preferências de alertas e e-mails", acao: () => emBreve("As notificações") },
+    { label: "Interesses e preferências", descricao: "Áreas, objetivos e atendimento", acao: (origem) => navigate("/questionario", { origin: origem }) },
+    { label: "Notificações", descricao:"Preferências de alertas e e-mails", acao: () => emBreve("As notificações") },
     { label: "Privacidade e Segurança", descricao: "Senha, sessões e dados da conta", acao: () => setPrivacidadeOpen(true) },
     { label: "Créditos e Pagamentos", descricao: "Histórico e formas de pagamento", acao: () => setExtrato(true) },
     { label: "Ajuda e Suporte", descricao: "Central de ajuda e contato", acao: () => emBreve("A central de ajuda") },
