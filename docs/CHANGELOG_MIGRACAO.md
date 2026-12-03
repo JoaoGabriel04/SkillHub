@@ -37,6 +37,28 @@
 
 ---
 
+## Fase 20B: painel da empresa
+
+**Data:** 2026-12-03
+**Status:** Commitada na `main` local, sem push
+
+### O que mudou
+
+- Rota `/empresa` e API `/empresa/*`, só para o perfil Empresa com cadastro completo (os outros: 403 na API, volta ao Início na tela).
+- **Resumo** derivado do banco: pedidos por status, contratações e o pago no mês em serviços concluídos e em produtos.
+- **Talentos:** filtros por qualidade, cidade, nota mínima e "só novos"; ordem por cadastro, ou por média só entre quem tem 3 avaliações. Sem ranking sugerido.
+- **Pipeline:** model `TalentoSalvo` (migration `fase20b_pipeline`), quatro etapas, nota privada de até 300, máximo de 200 conferido com a linha da empresa travada.
+- **Histórico** por talento: pedidos já feitos e avaliações trocadas.
+- Do talento saem só nome, foto, cidade, qualidades e números de avaliação. Sem cobrança, sem convite direto.
+- Item "Painel da empresa" na barra lateral só para Empresa; no celular, o caminho é um link no Perfil (acréscimo à especificação).
+
+### Limites
+
+- Os filtros são aplicados em memória sobre todos os colaboradores: suficiente para o piloto, precisa ir para o banco se o volume crescer.
+- O card "Empresa" do cadastro continua desabilitado: pela tela, ninguém cria conta de Empresa ainda.
+
+---
+
 ## Fase 20A: perfil da Empresa
 
 **Data:** 2026-12-03

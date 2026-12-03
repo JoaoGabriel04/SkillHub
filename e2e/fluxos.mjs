@@ -2414,6 +2414,97 @@ await pE.getByText("Clínica de bairro.").waitFor({ timeout: 10000 }).catch(() =
 ok("empresa (tela): edita pelo Perfil e vê o ramo", (await pE.getByText("Clínica de bairro.").count()) === 1 && (await pE.getByText("Saúde", { exact: true }).count()) === 1);
 await ctxE.close();
 }
+// Painel da empresa (Fase 20B)
+{
+const empresa = await contaPed("painel", "empresa", "90.000.037/0001-01", "1144440037");
+const outra = await contaPed("painel2", "empresa", "90.000.038/0001-01", "1144440038");
+const cliente = await contaPed("painelcli", "cliente", "900.000.037-01", "11944440037");
+const talento = await contaPed("painelt", "colaborador", "900.000.037-02", "11944440137");
+const talento2 = await contaPed("painelt2", "colaborador", "900.000.037-03", "11944440237");
+await chamar("PATCH", "/user", talento.token, { competencias: ["Marcenaria Fina 37"] });
+const ROTAS = ["/empresa/resumo", "/empresa/talentos", "/empresa/pipeline"];
+const status3 = async (token) => (await Promise.all(ROTAS.map((r) => chamar("GET", r, token)))).map((r) => r.status).join();
+ok("painel: sem token 401; Cliente e Colaborador 403; Empresa 200", (await status3()) === "401,401,401" && (await status3(cliente.token)) === "403,403,403" &&
+  (await status3(talento.token)) === "403,403,403" && (await status3(empresa.token)) === "200,200,200");
+sql(`update "User" set "profileComplete" = false where id = '${outra.id}'`);
+ok("painel: Empresa com cadastro incompleto 403", (await status3(outra.token)) === "403,403,403");
+sql(`update "User" set "profileComplete" = true where id = '${outra.id}'`);
+
+const lista = (q) => chamar("GET", `/empresa/talentos?${q}`, empresa.token);
+const porQualidade = await lista("qualidade=marcenaria%20fina%2037");
+ok("painel: filtro por qualidade traz só quem tem, como novo talento", porQualidade.corpo.talentos.length === 1 && porQualidade.corpo.talentos[0].id === talento.id &&
+  porQualidade.corpo.talentos[0].novo === true && porQualidade.corpo.talentos[0].etapa === null && porQualidade.corpo.talentos[0].concluidos === 0);
+ok("painel: só os campos públicos, sem contato, documento, bairro ou endereço", Object.keys(porQualidade.corpo.talentos[0]).sort().join() ===
+  "avaliacoes,cidade,concluidos,etapa,fullName,id,media,novo,qualidades,urlPhoto" && !/@|cpf|phone|Vila Teste|Sigiloso|44440137/.test(JSON.stringify(porQualidade.corpo)));
+const p1 = await lista("cidade=campinas&limit=1");
+const p2 = await lista(`cidade=campinas&limit=1&cursor=${p1.corpo.nextCursor}`);
+ok("painel: filtro por cidade e paginação por cursor sem repetir", p1.corpo.talentos.length === 1 && p2.corpo.talentos.length === 1 && p1.corpo.talentos[0].id !== p2.corpo.talentos[0].id);
+const comNota = await lista("notaMinima=4&somenteNovos=true&qualidade=marcenaria");
+ok("painel: nota mínima exclui quem não tem avaliação; filtro inválido 400", comNota.corpo.talentos.length === 0 && (await lista("notaMinima=9")).status === 400 &&
+  (await lista("ordem=media&qualidade=marcenaria%20fina%2037")).corpo.talentos.length === 0);
+
+const salvar = (conta, id) => chamar("POST", "/empresa/pipeline", conta.token, { talentoId: id });
+ok("pipeline: salva, repete com 409 e recusa quem não é talento", (await salvar(empresa, talento.id)).status === 201 && (await salvar(empresa, talento.id)).status === 409 &&
+  (await salvar(empresa, cliente.id)).status === 404);
+const mudou = await chamar("PATCH", `/empresa/pipeline/${talento.id}`, empresa.token, { etapa: "CONVERSANDO", nota: "Ligar na sexta" });
+const meu = await chamar("GET", "/empresa/pipeline", empresa.token);
+ok("pipeline: muda etapa e nota, com o histórico zerado", mudou.status === 204 && meu.corpo.itens.length === 1 && meu.corpo.itens[0].etapa === "CONVERSANDO" &&
+  meu.corpo.itens[0].nota === "Ligar na sexta" && meu.corpo.itens[0].historico.pedidos === 0 && meu.corpo.limite === 200);
+const alheio = await chamar("GET", "/empresa/pipeline", outra.token);
+ok("pipeline: a outra Empresa não vê, não altera e não remove", alheio.corpo.itens.length === 0 &&
+  (await chamar("PATCH", `/empresa/pipeline/${talento.id}`, outra.token, { etapa: "DESCARTADO" })).status === 404 &&
+  (await chamar("DELETE", `/empresa/pipeline/${talento.id}`, outra.token)).status === 404 &&
+  !JSON.stringify((await chamar("GET", "/empresa/talentos?qualidade=marcenaria", talento.token)).corpo).includes("Ligar na sexta"));
+ok("pipeline: etapa inválida, nota de 301 e corpo vazio são 400", (await chamar("PATCH", `/empresa/pipeline/${talento.id}`, empresa.token, { etapa: "TALVEZ" })).status === 400 &&
+  (await chamar("PATCH", `/empresa/pipeline/${talento.id}`, empresa.token, { nota: "a".repeat(301) })).status === 400 &&
+  (await chamar("PATCH", `/empresa/pipeline/${talento.id}`, empresa.token, {})).status === 400);
+
+// limite de 200, com duas inclusões ao mesmo tempo na última vaga
+sql(`insert into "User" (id, email, "fullName", perfil, "profileComplete") select gen_random_uuid(), 'e2e.painel.lote' || n || '@example.com', 'Lote ' || n || ' E2E', 'Colaborador', true from generate_series(1, 198) n`);
+sql(`insert into "TalentoSalvo" (id, "empresaId", "talentoId", "updatedAt") select gen_random_uuid(), '${empresa.id}', id, now() from "User" where email like 'e2e.painel.lote%'`);
+const vaga = await contaPed("painelt3", "colaborador", "900.000.037-04", "11944440337");
+const corrida = await Promise.all([salvar(empresa, talento2.id), salvar(empresa, vaga.id)]);
+ok("pipeline: na última vaga, uma de duas inclusões passa (limite 200)", corrida.map((r) => r.status).sort().join() === "201,409" &&
+  sql(`select count(*) from "TalentoSalvo" where "empresaId" = '${empresa.id}'`) === "200");
+sql(`delete from "User" where email like 'e2e.painel.lote%'`);
+
+ok("pipeline: remove", (await chamar("DELETE", `/empresa/pipeline/${talento.id}`, empresa.token)).status === 204 &&
+  (await chamar("DELETE", `/empresa/pipeline/${talento.id}`, empresa.token)).status === 404);
+await salvar(empresa, talento.id);
+await salvar(outra, talento.id);
+sql(`delete from "User" where id = '${talento.id}'`);
+const semTalento = sql(`select count(*) from "TalentoSalvo" where "talentoId" = '${talento.id}'`);
+await salvar(outra, vaga.id);
+sql(`delete from "User" where id = '${outra.id}'`);
+ok("pipeline: excluir o talento ou a Empresa apaga as linhas", semTalento === "0" && sql(`select count(*) from "TalentoSalvo" where "empresaId" = '${outra.id}'`) === "0");
+
+// resumo x SQL
+await chamar("POST", "/servicos", empresa.token, pedido({ titulo: "Pedido do painel 37" }));
+const resumo = await chamar("GET", "/empresa/resumo", empresa.token);
+ok("painel: o resumo bate com o banco", resumo.corpo.pedidos.abertos === Number(sql(`select count(*) from "Servico" where "autorId" = '${empresa.id}' and status = 'ABERTO'`)) &&
+  resumo.corpo.pedidos.abertos === 1 && resumo.corpo.contratacoes === 0 && resumo.corpo.mes.pagoEmServicos === 0 && resumo.corpo.mes.pagoEmProdutos === 0);
+
+// tela
+const { c: ctxE, p: pE } = await contextoPed(empresa.email, { viewport: { width: 1440, height: 900 } });
+await pE.goto(B + "/empresa");
+const secTalentos = pE.getByRole("region", { name: "Talentos", exact: true });
+await secTalentos.getByRole("listitem", { name: "Pedidos painelt3 E2E" }).waitFor({ timeout: 20000 }).catch(() => {});
+await secTalentos.getByRole("listitem", { name: "Pedidos painelt3 E2E" }).getByRole("button", { name: "Salvar", exact: true }).click({ timeout: 10000 }).catch(() => {});
+const noPipe = pE.getByRole("region", { name: "Pipeline de talentos" }).getByRole("listitem", { name: "Pedidos painelt3 E2E" });
+await noPipe.waitFor({ timeout: 10000 }).catch(() => {});
+await noPipe.getByRole("button", { name: "Contratado" }).click({ timeout: 10000 }).catch(() => {});
+await noPipe.locator('button[aria-pressed="true"]', { hasText: "Contratado" }).waitFor({ timeout: 10000 }).catch(() => {});
+ok("painel (tela): quatro blocos, salva um talento e muda a etapa", (await pE.getByRole("region", { name: "Resumo" }).count()) === 1 &&
+  (await noPipe.locator('button[aria-pressed="true"]', { hasText: "Contratado" }).count()) === 1 && (await noPipe.getByText("0 pedidos seus").count()) === 1 &&
+  (await pE.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Painel da empresa" }).count()) === 1);
+await ctxE.close();
+const { c: ctxCl, p: pCl } = await contextoPed(cliente.email, { viewport: { width: 1440, height: 900 } });
+await pCl.goto(B + "/empresa");
+await pCl.waitForURL("**/inicio", { timeout: 15000 }).catch(() => {});
+ok("painel (tela): outro perfil volta ao Início e não vê o item no menu", pCl.url().endsWith("/inicio") &&
+  (await pCl.getByRole("link", { name: "Painel da empresa" }).count()) === 0);
+await ctxCl.close();
+}
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();
 

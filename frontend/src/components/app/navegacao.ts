@@ -1,4 +1,4 @@
-import { faBagShopping, faGlobe, faHouse, faScrewdriverWrench, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faBagShopping, faBriefcase, faGlobe, faHouse, faScrewdriverWrench, faUser } from "@fortawesome/free-solid-svg-icons";
 
 // Destinos da navegação principal, usados pelo BottomNav (mobile) e pela Sidebar (desktop).
 // Cada menu escolhe a própria ordem.
@@ -8,6 +8,7 @@ export const NAV_ITENS = {
   produtos: { href: "/produtos", label: "Produtos", icon: faBagShopping },
   comunidade: { href: "/comunidade", label: "Comunidade", icon: faGlobe },
   perfil: { href: "/perfil", label: "Perfil", icon: faUser },
+  empresa: { href: "/empresa", label: "Painel da empresa", icon: faBriefcase }, // Fase 20B: só Empresa
 };
 
 // Vidro dos menus (SKILLHUB_PAGINAS_DESIGN.md, Seção 0): só insets, sem brilho colorido. O raio fica com cada menu.

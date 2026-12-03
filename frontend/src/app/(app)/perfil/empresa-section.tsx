@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { EditEmpresaDialog } from "@/components/app/perfil/edit-empresa-dialog";
+import { TransitionLink } from "@/components/motion/page-transition";
 import { ContentCard } from "@/components/ui/content-card";
 import { rotuloDoRamo } from "@/lib/ramos";
 import type { User } from "@/types/user";
@@ -21,6 +22,10 @@ export function EmpresaSection({ user }: { user: User }) {
           {user.sobre ?? "Conte o que a empresa faz. Quem vê o seu pedido sabe com quem vai trabalhar."}
         </p>
       </ContentCard>
+      {/* no celular o menu inferior não tem o painel: o caminho é este */}
+      <TransitionLink href="/empresa" className="mt-3 inline-block text-[13px] text-accent-text hover:text-foreground">
+        Abrir o painel da empresa
+      </TransitionLink>
       {editando && <EditEmpresaDialog user={user} open onOpenChange={setEditando} />}
     </section>
   );

@@ -41,6 +41,8 @@ function Icone({ children }: { children: ReactNode }) {
 export function Sidebar() {
   const pathname = useNavPathname();
   const credits = useAuthStore((s) => s.user?.credits ?? 0);
+  const ehEmpresa = useAuthStore((s) => s.user?.perfil === "Empresa");
+  const itens = ehEmpresa ? [...ITENS, NAV_ITENS.empresa] : ITENS;
   const shown = useCountUp(credits);
   const sair = useLogout();
   const [extrato, setExtrato] = useState(false);
@@ -62,7 +64,7 @@ export function Sidebar() {
         return;
       }
       const lugar = { y: ativo.offsetTop, height: ativo.offsetHeight };
-      if (anima && ITENS.some((item) => rotaAtiva(de, item.href))) {
+      if (anima && itens.some((item) => rotaAtiva(de, item.href))) {
         gsap.to(indicador, { ...lugar, autoAlpha: 1, duration: 0.45, ease: "expo.out", overwrite: true });
       } else {
         gsap.set(indicador, lugar);
@@ -118,7 +120,7 @@ export function Sidebar() {
 
         <nav ref={navRef} aria-label="Navegação principal" className="relative flex flex-col gap-1">
           <span aria-hidden data-indicator className={cn("invisible absolute inset-x-0 top-0 rounded-[12px] border", caixaAtiva)} />
-          {ITENS.map(({ href, label, icon }) => {
+          {itens.map(({ href, label, icon }) => {
             const active = rotaAtiva(pathname, href);
             return (
               <TransitionLink key={href} href={href} aria-current={active ? "page" : undefined} className={navItemClass(active)}>

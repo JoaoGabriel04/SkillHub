@@ -43,6 +43,8 @@ model User {
   // Fase 20A: só o perfil Empresa preenche
   ramo            RamoEmpresa?
   sobre           String?
+  pipeline        TalentoSalvo[] @relation("EmpresaDoPipeline") // Fase 20B
+  noPipelineDe    TalentoSalvo[] @relation("TalentoNoPipeline")
 
   passwordResetTokens PasswordResetToken[]
   servicosPublicados  Servico[] @relation("ServicosPublicados")
@@ -468,4 +470,27 @@ enum RamoEmpresa {
   EDUCACAO
   SAUDE
   OUTRO
+}
+
+// Fase 20B: o acompanhamento de talentos por uma Empresa. A nota é privada da Empresa dona.
+enum EtapaTalento {
+  INTERESSE
+  CONVERSANDO
+  CONTRATADO
+  DESCARTADO
+}
+
+model TalentoSalvo {
+  id        String       @id @default(uuid())
+  empresaId String
+  empresa   User         @relation("EmpresaDoPipeline", fields: [empresaId], references: [id], onDelete: Cascade)
+  talentoId String
+  talento   User         @relation("TalentoNoPipeline", fields: [talentoId], references: [id], onDelete: Cascade)
+  etapa     EtapaTalento @default(INTERESSE)
+  nota      String?      // até 300
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([empresaId, talentoId])
+  @@index([talentoId])
 }
