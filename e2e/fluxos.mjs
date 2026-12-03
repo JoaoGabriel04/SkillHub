@@ -2096,7 +2096,10 @@ if (apagarDepois.length) sql(`delete from "PedidoProduto" where id in (${apagarD
 
 // 16. Excluir conta com senha (o Cliente, já com a senha nova), com uma segunda aba aberta
 await page.goto(B + "/perfil"); await page.locator("h1").waitFor();
-ok("Cliente vê só as estatísticas no perfil", (await page.locator("main h2").allTextContents()).join(",") === "Experiências Profissionais");
+// o colaborador da tela já avaliou este Cliente, então a lista de avaliações recebidas também aparece
+await page.getByRole("heading", { name: "Avaliações recebidas" }).waitFor({ timeout: 8000 }).catch(() => {});
+const titulosPerfil = (await page.locator("main h2").allTextContents()).join(",");
+ok("Cliente vê só as estatísticas e as avaliações recebidas no perfil", titulosPerfil === "Experiências Profissionais,Avaliações recebidas", titulosPerfil);
 const outraAba = await ctx.newPage(); outraAba.on("pageerror", (e) => pageErrors.push(e.message));
 await outraAba.goto(B + "/perfil"); await outraAba.locator("h1").waitFor();
 
