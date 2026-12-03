@@ -37,6 +37,24 @@
 
 ---
 
+## Fase 20A: perfil da Empresa
+
+**Data:** 2026-12-03
+**Status:** Commitada na `main` local, sem push
+
+### O que mudou
+
+- Duas colunas opcionais em `User`: `ramo` (enum `RamoEmpresa`) e `sobre` (até 500). Migration `fase20a_perfil_empresa`, só acréscimo.
+- `PATCH /user` grava os dois só para o perfil Empresa (os outros recebem 403).
+- `/usuarios/:id/resumo` ganha `ramo` e `sobre` quando a pessoa é Empresa.
+- Perfil da Empresa ganha a seção "Sobre a empresa" com diálogo de edição. O cadastro não mudou.
+
+### Pendências
+
+- O card "Empresa" do cadastro continua desabilitado ("Em produção"): pela tela, ninguém cria conta de Empresa ainda.
+
+---
+
 ## Fase 19B: Início com dados reais
 
 **Data:** 2026-12-03

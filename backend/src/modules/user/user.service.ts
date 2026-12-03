@@ -42,6 +42,10 @@ const userService = {
   },
 
   updateProfile: async (userId: string, data: UpdateProfileInput) => {
+    // Fase 20A: os campos da Empresa são recusados para os outros perfis
+    if ((data.ramo !== undefined || data.sobre !== undefined) && (await requireUser(userId)).perfil !== "Empresa") {
+      throw new AppError("Só empresas preenchem o ramo e a apresentação", 403);
+    }
     const updated = await userRepository.update(userId, data);
     const userSafe = toSafeUser(updated);
     return userSafe;

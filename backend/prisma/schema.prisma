@@ -40,6 +40,9 @@ model User {
   // refresh tokens emitidos antes disto são recusados (troca de senha encerra as outras sessões)
   passwordChangedAt DateTime?
   createdAt       DateTime  @default(now())
+  // Fase 20A: só o perfil Empresa preenche
+  ramo            RamoEmpresa?
+  sobre           String?
 
   passwordResetTokens PasswordResetToken[]
   servicosPublicados  Servico[] @relation("ServicosPublicados")
@@ -454,4 +457,15 @@ model SugestaoTalento {
   @@index([talentoId, convidadaEm])
   @@index([clienteId])
   @@index([versao, mostradaEm])
+}
+
+// Fase 20A
+enum RamoEmpresa {
+  ALIMENTACAO
+  COMERCIO
+  SERVICOS
+  TECNOLOGIA
+  EDUCACAO
+  SAUDE
+  OUTRO
 }

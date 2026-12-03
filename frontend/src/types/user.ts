@@ -2,6 +2,8 @@
 // (no lugar dele, hasPassword — ver backend/src/utils/safeUser.ts).
 export type Perfil = "Cliente" | "Colaborador" | "Empresa";
 
+export type RamoEmpresa = "ALIMENTACAO" | "COMERCIO" | "SERVICOS" | "TECNOLOGIA" | "EDUCACAO" | "SAUDE" | "OUTRO";
+
 export type User = {
   id: string;
   email: string;
@@ -28,4 +30,6 @@ export type User = {
   profileComplete: boolean;
   hasPassword: boolean; // false = conta só com Google/Discord
   createdAt: string;
+  ramo: RamoEmpresa | null; // Fase 20A: só Empresa
+  sobre: string | null;
 };

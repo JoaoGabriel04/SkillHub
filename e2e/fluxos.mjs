@@ -2387,6 +2387,33 @@ ok("início (tela): o colaborador abre o resumo público, como novo talento", (a
 await ctxI.close();
 }
 
+// Perfil da Empresa (Fase 20A): ramo e apresentação
+{
+const empresa = await contaPed("perfil20", "empresa", "90.000.036/0001-01", "1144440036");
+const cliente = await contaPed("perfil20c", "cliente", "900.000.036-01", "11944440036");
+const gravar = (conta, corpo) => chamar("PATCH", "/user", conta.token, corpo);
+const gravou = await gravar(empresa, { ramo: "TECNOLOGIA", sobre: "  Fazemos sites.  " });
+ok("empresa: grava ramo e apresentação, sem espaços nas pontas", gravou.status === 200 && gravou.corpo.user.ramo === "TECNOLOGIA" && gravou.corpo.user.sobre === "Fazemos sites.");
+ok("empresa: os outros perfis recebem 403", (await gravar(cliente, { ramo: "OUTRO" })).status === 403 && (await gravar(cliente, { sobre: "x" })).status === 403);
+ok("empresa: ramo fora da lista e apresentação de 501 são 400", (await gravar(empresa, { ramo: "BANCO" })).status === 400 && (await gravar(empresa, { sobre: "a".repeat(501) })).status === 400);
+const resumoE = await chamar("GET", `/usuarios/${empresa.id}/resumo`, cliente.token);
+const resumoC = await chamar("GET", `/usuarios/${cliente.id}/resumo`, empresa.token);
+ok("empresa: o resumo público traz os campos só para Empresa", resumoE.corpo.ramo === "TECNOLOGIA" && resumoE.corpo.sobre === "Fazemos sites." &&
+  !("ramo" in resumoC.corpo) && !("sobre" in resumoC.corpo));
+ok("empresa: o resumo não traz documento, telefone nem endereço", !/cnpj|phone|rua|cep|bairro|0001-01|44440036/i.test(JSON.stringify(resumoE.corpo)));
+const limpou = await gravar(empresa, { sobre: "", ramo: null });
+ok("empresa: vazio apaga os campos", limpou.status === 200 && limpou.corpo.user.sobre === null && limpou.corpo.user.ramo === null);
+const { c: ctxE, p: pE } = await contextoPed(empresa.email);
+await pE.goto(B + "/perfil");
+await pE.getByRole("button", { name: "Editar dados da empresa" }).click({ timeout: 15000 }).catch(() => {});
+const dlg = pE.getByRole("dialog", { name: "Sobre a empresa" });
+await dlg.getByLabel("Ramo").selectOption("SAUDE").catch(() => {});
+await dlg.getByLabel("Apresentação").fill("Clínica de bairro.").catch(() => {});
+await dlg.getByRole("button", { name: "Salvar" }).click().catch(() => {});
+await pE.getByText("Clínica de bairro.").waitFor({ timeout: 10000 }).catch(() => {});
+ok("empresa (tela): edita pelo Perfil e vê o ramo", (await pE.getByText("Clínica de bairro.").count()) === 1 && (await pE.getByText("Saúde", { exact: true }).count()) === 1);
+await ctxE.close();
+}
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();
 

@@ -6,6 +6,7 @@ import { chaveResumoDoUsuario, formatMedia, getResumoDoUsuario } from "@/lib/ava
 import { useAuthStore } from "@/stores/auth-store";
 import { CompetenciasSection } from "./competencias-section";
 import { CurriculoSection } from "./curriculo-section";
+import { EmpresaSection } from "./empresa-section";
 import { HabilidadesSection } from "./habilidades-section";
 import { ImpactScoreSection } from "./impactscore-section";
 import { ProfileHero } from "./profile-hero";
@@ -40,6 +41,8 @@ export default function PerfilPage() {
           ))}
         </dl>
       </ContentCard>
+
+      {user.perfil === "Empresa" && <EmpresaSection user={user} />}
 
       {user.perfil === "Colaborador" && (
         <>

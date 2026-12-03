@@ -8,6 +8,9 @@ export const updateProfileSchema = z
     genero: z.enum(["Masculino", "Feminino", "Outro", "Prefiro não informar"]),
     ...enderecoFields,
     competencias: z.array(z.string()),
+    // Fase 20A: só Empresa (conferido no service); null ou texto vazio apagam
+    ramo: z.enum(["ALIMENTACAO", "COMERCIO", "SERVICOS", "TECNOLOGIA", "EDUCACAO", "SAUDE", "OUTRO"]).nullable(),
+    sobre: z.string().trim().max(500, "Use até 500 caracteres").nullable().transform((v) => v || null),
   })
   .partial();
 

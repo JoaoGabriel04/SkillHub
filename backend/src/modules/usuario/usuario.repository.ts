@@ -14,7 +14,8 @@ const usuarioRepository = {
       ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     }),
 
-  existe: async (id: string) => !!(await prisma.user.findUnique({ where: { id }, select: { id: true } })),
+  // Fase 20A: o que o resumo público precisa saber da pessoa
+  buscar: (id: string) => prisma.user.findUnique({ where: { id }, select: { perfil: true, ramo: true, sobre: true } }),
 
   // pedidos concluídos em que a pessoa participou, como autor ou como colaborador
   colaboracoes: (id: string) =>

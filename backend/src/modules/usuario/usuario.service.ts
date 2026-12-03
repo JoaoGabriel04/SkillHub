@@ -19,9 +19,12 @@ const usuarioService = {
   // o resumo público do Perfil: colaborações (pedidos concluídos) e a média e o total das avaliações recebidas
   resumo: async (id: string) => {
     // a conta da plataforma não tem perfil público
-    if (ehContaPlataforma(id) || !(await usuarioRepository.existe(id))) throw new AppError("Usuário não encontrado", 404);
+    const pessoa = ehContaPlataforma(id) ? null : await usuarioRepository.buscar(id);
+    if (!pessoa) throw new AppError("Usuário não encontrado", 404);
     const [colaboracoes, avaliacoes] = await Promise.all([usuarioRepository.colaboracoes(id), avaliacaoService.mediaETotal(id)]);
-    return { colaboracoes, ...avaliacoes };
+    // Fase 20A: ramo e apresentação só quando a pessoa é Empresa
+    const empresa = pessoa.perfil === "Empresa" ? { ramo: pessoa.ramo, sobre: pessoa.sobre } : {};
+    return { colaboracoes, ...avaliacoes, ...empresa };
   },
 };
 
