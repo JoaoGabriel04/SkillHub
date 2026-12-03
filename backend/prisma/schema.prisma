@@ -55,6 +55,9 @@ model User {
   preferencia          PreferenciaUsuario?
   recomendacoes        Recomendacao[]
   habilidades          PerfilHabilidade[] // Fase 21A
+  participacao         ParticipacaoSkillMatch? // Fase 21C: grupo do teste A/B
+  sugestoesRecebidas   SugestaoTalento[]  @relation("TalentoSugerido")
+  sugestoesDoCliente   SugestaoTalento[]  @relation("ClienteDaSugestao")
 }
 
 // Registro do SkillMatch (Fase 21B, PLANO_21B): o que foi entregue a cada pessoa e o que ela fez, com o momento de cada
@@ -74,6 +77,10 @@ model Recomendacao {
   candidatouEm  DateTime?
   aceitaEm      DateTime?
   descartadaEm  DateTime?
+  utilEm        DateTime? // "Foi útil": a avaliação explícita (catálogo, Seção 15.2)
+  motivos       String[]  @default([]) // Fase 21C
+  pontuacao     Float?    // null no baseline
+  componentes   Json?     // valores de cada critério, para os experimentos de pesos
 
   @@unique([userId, servicoId, versao])
   @@index([versao, mostradaEm])
@@ -131,6 +138,7 @@ model Servico {
   prazo         DateTime?        // null = sem prazo
   recomendacoes Recomendacao[]   // Fase 21B
   habilidades   PedidoHabilidade[] // Fase 21A
+  sugestoes     SugestaoTalento[]  // Fase 21D
   status        StatusServico    @default(ABERTO)
   autorId       String
   autor         User             @relation("ServicosPublicados", fields: [autorId], references: [id], onDelete: Cascade)
@@ -408,4 +416,42 @@ model PedidoHabilidade {
 
   @@id([servicoId, habilidadeId])
   @@index([habilidadeId])
+}
+
+// Teste A/B (Fase 21C): o grupo de cada pessoa, fixado no primeiro uso
+model ParticipacaoSkillMatch {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grupo     String   // "CONTROLE" ou "V1"
+  createdAt DateTime @default(now())
+}
+
+// Lado do cliente (Fases 21B2 e 21D): talento sugerido para um pedido e o que o cliente fez.
+// "convidadaEm" é o convite que o talento vê na linha "Para você".
+model SugestaoTalento {
+  id           String    @id @default(uuid())
+  servicoId    String?
+  servico      Servico?  @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+  talentoId    String
+  talento      User      @relation("TalentoSugerido", fields: [talentoId], references: [id], onDelete: Cascade)
+  clienteId    String
+  cliente      User      @relation("ClienteDaSugestao", fields: [clienteId], references: [id], onDelete: Cascade)
+  versao       String
+  grupo        String
+  posicao      Int
+  motivos      String[]  @default([])
+  pontuacao    Float?
+  componentes  Json?
+  mostradaEm   DateTime  @default(now())
+  clicadaEm    DateTime?
+  convidadaEm  DateTime?
+  dispensadaEm DateTime?
+  utilEm       DateTime?
+  candidatouEm DateTime?
+  aceitaEm     DateTime?
+
+  @@unique([servicoId, talentoId, versao])
+  @@index([talentoId, convidadaEm])
+  @@index([clienteId])
+  @@index([versao, mostradaEm])
 }

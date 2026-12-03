@@ -9,6 +9,7 @@ import { Avatar } from "@/components/app/avatar";
 import { ProfileDialog } from "@/components/app/perfil/profile-dialog";
 import { PublicarServicoDialog } from "@/components/app/publicar-servico-dialog";
 import { SecaoAvaliacao } from "@/components/app/secao-avaliacao";
+import { TalentosSugeridos } from "@/components/app/talentos-sugeridos";
 import { CtaButton } from "@/components/ui/cta-button";
 import { getApiErrorMessage } from "@/lib/api";
 import {
@@ -183,6 +184,11 @@ export function ServicoDetalheDialog({ servico: inicial, open, onOpenChange, onE
               ))}
             </ul>
           )}
+        </Secao>
+      )}
+      {ehAutor && servico.status === "Aberto" && (
+        <Secao titulo="Talentos que podem atender">
+          <TalentosSugeridos servicoId={servico.id} />
         </Secao>
       )}
       {ehAutor && servico.status === "Em andamento" && (

@@ -3,10 +3,9 @@ import type { CategoriaServico } from "@prisma/client";
 // Baseline "v0" do SkillMatch (Fase 21B): sem pontuação. É o grupo de controle das versões que vierem depois.
 // Função pura: das áreas do questionário saem as categorias a buscar e o motivo a registrar.
 export const VERSAO = "v0";
-export const GRUPO = "CONTROLE";
 export const MAXIMO = 10;
 
-const CATEGORIA_DA_AREA: Record<string, CategoriaServico> = {
+export const CATEGORIA_DA_AREA: Record<string, CategoriaServico> = {
   "Educação": "EDUCACAO",
   "Tecnologia": "TECNOLOGIA",
   "Design e Arte": "DESIGN_ARTE",

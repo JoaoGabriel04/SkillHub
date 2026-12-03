@@ -2159,6 +2159,8 @@ const sProprio = await pedidoRec(colabR, "Rec: pedido meu");
 const recomendar = (token) => chamar("GET", "/recomendacoes", token);
 const idsDe = (r) => r.corpo.recomendacoes.map((x) => x.servico.id);
 ok("recomendações: sem token 401; Cliente recebe 403", (await recomendar()).status === 401 && (await recomendar(clienteR)).status === 403);
+// desde a 21C há o teste A/B: os casos do baseline ficam no grupo de controle
+for (const id of [idR, idR2]) sql(`insert into "ParticipacaoSkillMatch" ("userId", grupo) values ('${id}', 'CONTROLE')`);
 const rec1 = await recomendar(colabR);
 const reg = (userId, servicoId, coluna) => sql(`select coalesce("${coluna}"::text, 'null') from "Recomendacao" where "userId" = '${userId}' and "servicoId" = '${servicoId}'`);
 ok("recomendações: pela área do questionário, mais novos primeiro, sem o próprio, o vencido nem outra categoria", rec1.status === 200 && idsDe(rec1)[0] === sCandidatar &&
@@ -2257,6 +2259,67 @@ await pH.getByText("Habilidades salvas").waitFor({ timeout: 10000 }).catch(() =>
 const naTela = (await chamar("GET", "/user/habilidades", colabH)).corpo.habilidades;
 ok("habilidades (tela): escolher pelo sinônimo no Perfil e salvar com o nível", naTela.length === 3 && naTela.some((h) => h.nome === "JavaScript" && h.nivel === 2), JSON.stringify(naTela.map((h) => h.nome)));
 await ctxH.close();
+}
+
+// SkillMatch, Fases 21C a 21E: pontuação v1 nos dois lados, convite e registro
+{
+const idDe = async (token) => (await chamar("GET", "/auth/me", token)).corpo.user.id;
+const cliente = await contaPerfil("v1cliente", "900.000.033-01", "cliente");
+const forte = await contaPerfil("v1forte", "900.000.033-02", "colaborador");
+const fraco = await contaPerfil("v1fraco", "900.000.033-03", "colaborador");
+const idForte = await idDe(forte), idFraco = await idDe(fraco), idCliente = await idDe(cliente);
+const grupo = (id, g) => sql(`insert into "ParticipacaoSkillMatch" ("userId", grupo) values ('${id}', '${g}') on conflict ("userId") do update set grupo = '${g}'`);
+for (const id of [idForte, idFraco, idCliente]) grupo(id, "V1");
+const cat = (await chamar("GET", "/habilidades", forte)).corpo.habilidades;
+const js = cat.find((h) => h.nome === "JavaScript");
+await chamar("PUT", "/user/habilidades", forte, { habilidades: [{ habilidadeId: js.id, nivel: 4 }] });
+await chamar("PUT", "/preferencias", fraco, { areas: ["Tecnologia"], objetivos: ["Explorar possibilidades"], especialidades: [], atendimento: ["Presencial"] });
+const prazo = new Date(Date.now() + 2 * 86400000).toISOString();
+const criado = await chamar("POST", "/servicos", cliente, { titulo: "V1: sistema com JavaScript", descricao: "Pedido do teste da versão um", categoria: "Tecnologia",
+  remuneracao: 100, prazo, habilidades: [{ habilidadeId: js.id, obrigatoria: true, nivelMinimo: 3 }] });
+const idS = criado.corpo.servico.id;
+const rec = await chamar("GET", "/recomendacoes", forte);
+const item = rec.corpo.recomendacoes.find((x) => x.servico.id === idS);
+ok("v1 (talento): o pedido com a habilidade dele aparece com os motivos", rec.status === 200 && !!item &&
+  ["COMBINA_COM_SUAS_HABILIDADES", "PRAZO_PROXIMO", "MESMA_CIDADE", "MESMO_BAIRRO"].filter((m) => item.motivos.includes(m)).length >= 3, JSON.stringify(item?.motivos));
+const gravado = sql(`select versao || '|' || grupo || '|' || (pontuacao > 0) || '|' || (componentes is not null) from "Recomendacao" where "userId" = '${idForte}' and "servicoId" = '${idS}'`);
+ok("v1 (talento): registrado com versão, grupo, pontuação e os componentes", gravado === "v1.0|V1|true|true", gravado);
+const util = await chamar("POST", `/recomendacoes/${item.recomendacaoId}/util`, forte);
+ok("v1 (talento): \"Foi útil\" grava; outra pessoa recebe 403", util.status === 204 && (await chamar("POST", `/recomendacoes/${item.recomendacaoId}/util`, fraco)).status === 403 &&
+  sql(`select "utilEm" is not null from "Recomendacao" where id = '${item.recomendacaoId}'`) === "t");
+const talentos = (token) => chamar("GET", `/servicos/${idS}/talentos`, token);
+const sug = await talentos(cliente);
+const ids = (sug.corpo.talentos ?? []).map((t) => t.talento.id);
+ok("v1 (cliente): quem tem a habilidade vem antes de quem só tem a área", sug.status === 200 && ids.indexOf(idForte) >= 0 && ids.indexOf(idFraco) > ids.indexOf(idForte), JSON.stringify(ids));
+ok("v1 (cliente): só o autor vê; outro recebe 403 e sem token 401", (await talentos(forte)).status === 403 && (await talentos()).status === 401);
+ok("v1 (cliente): sem e-mail, telefone, documento ou nascimento", !/"(email|cpf|cnpj|phone|password|googleId|dataNascimento|rua|cep)"/.test(JSON.stringify(sug.corpo)));
+const doForte = sug.corpo.talentos.find((t) => t.talento.id === idForte), doFraco = sug.corpo.talentos.find((t) => t.talento.id === idFraco);
+ok("v1 (cliente): o convite é só do dono da sugestão", (await chamar("POST", `/sugestoes/${doForte.sugestaoId}/convidar`, forte)).status === 403);
+const convite = await chamar("POST", `/sugestoes/${doForte.sugestaoId}/convidar`, cliente);
+const depois = await chamar("GET", "/recomendacoes", forte);
+ok("v1: o convite chega ao talento na linha Para você", convite.status === 204 && depois.corpo.convites.some((c) => c.servico.id === idS), JSON.stringify(depois.corpo.convites?.length));
+const dispensa = await chamar("POST", `/sugestoes/${doFraco.sugestaoId}/dispensar`, cliente);
+ok("v1 (cliente): dispensado não volta para o pedido", dispensa.status === 204 && !(await talentos(cliente)).corpo.talentos.some((t) => t.talento.id === idFraco));
+const cand = await chamar("POST", `/servicos/${idS}/candidaturas`, forte, { mensagem: "Faço em JavaScript, sem problema." });
+ok("v1: candidatar-se marca também a sugestão do cliente", cand.status === 201 &&
+  sql(`select "candidatouEm" is not null from "SugestaoTalento" where id = '${doForte.sugestaoId}'`) === "t");
+const metricas = execFileSync("docker", ["compose", "-f", COMPOSE_FILE, "exec", "-T", "backend", "npm", "run", "-s", "skillmatch:metricas"], { encoding: "utf8" });
+ok("v1 (métricas): os dois lados, as duas precisões e a latência, sem dado pessoal",
+  /Talento/.test(metricas) && /Cliente/.test(metricas) && /precisão implícita/.test(metricas) && /precisão explícita/.test(metricas) && /Latência/.test(metricas) && !/@example\.com|Candidaturas v1/.test(metricas));
+// tela do cliente
+const outro = await chamar("POST", "/servicos", cliente, { titulo: "V1: tela do cliente", descricao: "Pedido do teste da tela", categoria: "Tecnologia", remuneracao: null, prazo: null, habilidades: [{ habilidadeId: js.id }] });
+const { c: ctxV, p: pV } = await contextoPed("e2e.candidaturas.v1cliente@example.com");
+await pV.goto(B + "/servicos");
+const cartao = pV.locator("div")
+  .filter({ has: pV.getByRole("heading", { name: "V1: tela do cliente" }) })
+  .filter({ has: pV.getByRole("button", { name: "Saiba Mais" }) }).last();
+await cartao.getByRole("button", { name: "Saiba Mais" }).click({ timeout: 15000 }).catch(() => {});
+await pV.getByRole("button", { name: "Ver talentos que podem atender" }).click({ timeout: 10000 }).catch(() => {});
+const convidar = pV.getByRole("button", { name: "Convidar" }).first();
+await convidar.click({ timeout: 10000 }).catch(() => {});
+await pV.getByRole("button", { name: "Convidado" }).first().waitFor({ timeout: 10000 }).catch(() => {});
+ok("v1 (tela): o cliente vê os talentos do pedido e convida", outro.status === 201 && (await pV.getByRole("button", { name: "Convidado" }).count()) >= 1);
+await ctxV.close();
 }
 
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));

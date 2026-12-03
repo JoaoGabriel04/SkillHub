@@ -8,7 +8,7 @@ function handleError(res: Response, err: unknown) {
   return res.status(500).json({ error: "Erro interno do servidor" });
 }
 
-const marcar = (passo: "clicadaEm" | "descartadaEm") => async (req: Request, res: Response) => {
+const marcar = (passo: "clicadaEm" | "descartadaEm" | "utilEm") => async (req: Request, res: Response) => {
   try {
     await recomendacaoService.marcar(req.userId!, String(req.params.id), passo);
     res.status(204).end();
@@ -18,11 +18,12 @@ const marcar = (passo: "clicadaEm" | "descartadaEm") => async (req: Request, res
 const recomendacaoController = {
   listar: async (req: Request, res: Response) => {
     try {
-      res.json({ recomendacoes: await recomendacaoService.listar(req.userId!) });
+      res.json(await recomendacaoService.listar(req.userId!));
     } catch (err) { handleError(res, err); }
   },
   clique: marcar("clicadaEm"),
   descartar: marcar("descartadaEm"),
+  util: marcar("utilEm"),
 };
 
 export default recomendacaoController;

@@ -1,29 +1,81 @@
 import { z } from "zod";
 import { AppError } from "../../utils/AppError.js";
 import { toServicoResposta } from "../servico/servico.service.js";
-import { filtroDoBaseline, GRUPO, MAXIMO, VERSAO } from "./baseline.js";
+import type { ServicoComAutor } from "../servico/servico.repository.js";
+import { historicoDosTalentos, MAXIMO_DE_CANDIDATOS, paraPedido, paraPedidoSelect, paraTalento, paraTalentoSelect } from "../skillmatch/dados.repository.js";
+import { grupoDe } from "../skillmatch/grupo.js";
+import { VERSAO_V1 } from "../skillmatch/pontuacao.js";
+import { pedidosParaTalento } from "../skillmatch/ranking.js";
+import prisma from "../../configs/prisma.js";
+import { filtroDoBaseline, MAXIMO, VERSAO } from "./baseline.js";
 import recomendacaoRepository, { type Passo } from "./recomendacao.repository.js";
 
 const naoEncontrada = () => new AppError("Recomendação não encontrada", 404);
 
+type Escolhido = { servico: ServicoComAutor; motivos: string[]; pontuacao?: number; componentes?: object };
+
+async function pelaBaseline(userId: string, areas: string[]): Promise<Escolhido[]> {
+  const { categorias, motivo } = filtroDoBaseline(areas);
+  return (await recomendacaoRepository.candidatos(userId, categorias, MAXIMO)).map((servico) => ({ servico, motivos: [motivo] }));
+}
+
+async function pelaV1(userId: string): Promise<Escolhido[]> {
+  const [usuario, servicos, historico] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: paraTalentoSelect }),
+    recomendacaoRepository.disponiveisParaPontuar(userId, paraPedidoSelect, MAXIMO_DE_CANDIDATOS),
+    historicoDosTalentos(),
+  ]);
+  const itens = pedidosParaTalento(paraTalento(usuario), servicos.map(paraPedido), historico, new Date(), MAXIMO);
+  const porId = new Map((await recomendacaoRepository.porIds(itens.map((i) => i.id))).map((s) => [s.id, s]));
+  return itens.map((i) => ({ servico: porId.get(i.id)!, motivos: i.motivos, pontuacao: i.pontuacao, componentes: i.componentes }));
+}
+
 const recomendacaoService = {
   // Só Colaborador (D2). Entregar já é registrar: o que sai daqui fica como "mostrada".
+  // Os convites aparecem para os dois grupos: são uma ação do cliente, não do algoritmo.
   async listar(userId: string) {
     const usuario = await recomendacaoRepository.usuario(userId);
     if (!usuario) throw new AppError("Usuário não encontrado", 401);
     if (usuario.perfil !== "Colaborador" || !usuario.profileComplete) throw new AppError("As recomendações são para colaboradores", 403);
 
-    const { categorias, motivo } = filtroDoBaseline(usuario.preferencia?.areas ?? []);
-    const servicos = await recomendacaoRepository.candidatos(userId, categorias, MAXIMO);
-    if (!servicos.length) return [];
+    const grupo = await grupoDe(userId);
+    const versao = grupo === "V1" ? VERSAO_V1 : VERSAO;
+    const escolhidos = grupo === "V1" ? await pelaV1(userId) : await pelaBaseline(userId, usuario.preferencia?.areas ?? []);
 
-    await recomendacaoRepository.registrar(servicos.map((s, i) => ({ userId, servicoId: s.id, versao: VERSAO, grupo: GRUPO, posicao: i + 1, motivo })));
-    const registros = new Map((await recomendacaoRepository.doUsuario(userId, servicos.map((s) => s.id))).map((r) => [r.servicoId, r]));
-    return servicos.map((s) => ({ recomendacaoId: registros.get(s.id)!.id, motivo: registros.get(s.id)!.motivo, servico: toServicoResposta(s) }));
+    const convites = (await recomendacaoRepository.convites(userId)).map((c) => ({ sugestaoId: c.id, servico: toServicoResposta(c.servico!) }));
+    if (!escolhidos.length) return { recomendacoes: [], convites };
+
+    await recomendacaoRepository.registrar(
+      escolhidos.map((e, i) => ({
+        userId,
+        servicoId: e.servico.id,
+        versao,
+        grupo,
+        posicao: i + 1,
+        motivo: e.motivos[0] ?? "GERAL",
+        motivos: e.motivos,
+        pontuacao: e.pontuacao,
+        componentes: e.componentes,
+      }))
+    );
+    const registros = new Map(
+      (await recomendacaoRepository.doUsuario(userId, versao, escolhidos.map((e) => e.servico.id))).map((r) => [r.servicoId, r])
+    );
+    const recomendacoes = escolhidos.map((e) => {
+      const r = registros.get(e.servico.id)!;
+      return {
+        recomendacaoId: r.id,
+        motivo: r.motivo,
+        motivos: e.motivos, // os de agora; o registro guarda os da primeira entrega
+        util: !!r.utilEm,
+        servico: toServicoResposta(e.servico),
+      };
+    });
+    return { recomendacoes, convites };
   },
 
-  // clique e "Não é para mim": só o dono
-  async marcar(userId: string, id: string, passo: Extract<Passo, "clicadaEm" | "descartadaEm">) {
+  // clique, "Foi útil" e "Não é para mim": só o dono
+  async marcar(userId: string, id: string, passo: Extract<Passo, "clicadaEm" | "descartadaEm" | "utilEm">) {
     if (!z.uuid().safeParse(id).success) throw naoEncontrada();
     const { count } = await recomendacaoRepository.marcar(id, userId, passo);
     if (count) return;

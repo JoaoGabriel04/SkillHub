@@ -10,5 +10,6 @@ recomendacaoRouter.use(authenticate);
 recomendacaoRouter.get("/", recomendacaoController.listar);
 recomendacaoRouter.post("/:id/clique", recomendacaoController.clique);
 recomendacaoRouter.post("/:id/descartar", recomendacaoController.descartar);
+recomendacaoRouter.post("/:id/util", recomendacaoController.util);
 
 export default recomendacaoRouter;

@@ -9,6 +9,34 @@
 
 ---
 
+## Fases 21C a 21F: SkillMatch v1 nos dois lados
+
+**Data:** 2026-12-03
+**Status:** Commitada na `main` local, sem push
+**Plano:** `docs/planos/PLANO_SKILLMATCH_CONFORME_PDF.md`, aprovado
+
+### O que mudou
+
+- **Cálculo (v1.0):** habilidades, localização (cidade e bairro), urgência (prazo) e custo, com pesos iguais; filtragem colaborativa com peso de zero até 0,2 conforme o histórico. Funções puras em `modules/skillmatch`.
+- **Lado do talento:** "Para você" com os motivos, convites de clientes, "Foi útil" e "Não é para mim".
+- **Lado do cliente:** "Talentos que podem atender" no detalhe do pedido aberto (nome, foto, cidade e habilidades), com convite, "Foi útil" e "Dispensar". Tabela `SugestaoTalento`.
+- **Teste A/B:** grupo fixo por pessoa (`ParticipacaoSkillMatch`), sorteado pelo hash do id: `CONTROLE` vê o baseline v0, `V1` vê a pontuação. `npm run skillmatch:grupo` mostra ou troca.
+- **Métricas (21E):** `npm run skillmatch:metricas`, por lado, versão e grupo: precisão implícita, explícita, Precision@10 e latência de contratação.
+- **Urgência no lado do cliente:** com prazo de até 7 dias, quem tem menos trabalho em andamento sobe.
+
+### Verificação
+
+- `npm run check:skillmatch`: 15 casos. tsc, eslint e checks. E2E: 421 de 421.
+
+### Pendências
+
+- Pesos a ajustar com experimentos; a definição de "relevante" depende do orientador.
+- O pedido não tem modalidade (presencial ou remoto), então a localização não filtra, só pontua.
+- Sinais de visualização, favorito e pesquisa (catálogo, Seção 13) não são registrados.
+- O histórico do colaborativo é lido inteiro a cada consulta; com volume, precisa ser pré-calculado.
+
+---
+
 ## Fase 21A: habilidades padronizadas
 
 **Data:** 2026-12-03
