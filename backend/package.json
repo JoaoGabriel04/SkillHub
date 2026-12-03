@@ -16,7 +16,9 @@
     "habilidades:carregar": "tsx scripts/carregar-habilidades.ts",
     "skillmatch:metricas": "tsx scripts/skillmatch-metricas.ts",
     "skillmatch:grupo": "tsx scripts/skillmatch-grupo.ts",
-    "check:skillmatch": "tsx scripts/verificar-skillmatch.ts"
+    "check:skillmatch": "tsx scripts/verificar-skillmatch.ts",
+    "check:impactscore": "tsx scripts/verificar-impactscore.ts",
+    "impactscore:metricas": "tsx scripts/impactscore-metricas.ts"
   },
   "keywords": [],
   "author": "",

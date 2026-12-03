@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { CompetenciasSection } from "./competencias-section";
 import { CurriculoSection } from "./curriculo-section";
 import { HabilidadesSection } from "./habilidades-section";
+import { ImpactScoreSection } from "./impactscore-section";
 import { ProfileHero } from "./profile-hero";
 
 // Fase 17D: "Colaborações" (pedidos concluídos, como autor ou colaborador) e "Avaliações" (a média; sem
@@ -42,6 +43,7 @@ export default function PerfilPage() {
 
       {user.perfil === "Colaborador" && (
         <>
+          <ImpactScoreSection user={user} />
           <HabilidadesSection user={user} />
           <CompetenciasSection user={user} />
           <CurriculoSection user={user} />

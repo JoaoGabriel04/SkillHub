@@ -2,6 +2,7 @@
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import prisma from "../../configs/prisma.js";
+import { dosTalentos } from "../impactscore/impactscore.service.js";
 import { AppError } from "../../utils/AppError.js";
 import { CATEGORIA_DA_AREA, MAXIMO, VERSAO } from "../recomendacao/baseline.js";
 import { historicoDosClientes, MAXIMO_DE_CANDIDATOS, paraPedido, paraPedidoSelect, paraTalento, paraTalentoSelect } from "./dados.repository.js";
@@ -88,12 +89,13 @@ const sugestaoService = {
     }
 
     const ids = itens.map((i) => i.id);
-    const [pessoas, registros] = await Promise.all([
+    const [pessoas, registros, indices] = await Promise.all([
       prisma.user.findMany({ where: { id: { in: ids } }, select: vitrine }),
       prisma.sugestaoTalento.findMany({
         where: { servicoId, versao, talentoId: { in: ids } },
         select: { id: true, talentoId: true, convidadaEm: true, utilEm: true },
       }),
+      dosTalentos(ids),
     ]);
     const pessoa = new Map(pessoas.map((p) => [p.id, p]));
     const registro = new Map(registros.map((r) => [r.talentoId, r]));
@@ -105,6 +107,7 @@ const sugestaoService = {
         motivos: i.motivos,
         convidado: !!r.convidadaEm,
         util: !!r.utilEm,
+        impactScore: indices.get(p.id)!.nota, // null: novo talento
         talento: { id: p.id, fullName: p.fullName, urlPhoto: p.urlPhoto, cidade: p.cidade, habilidades: p.habilidades.map((h) => h.habilidade.nome) },
       };
     });

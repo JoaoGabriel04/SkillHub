@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/app/avatar";
 import { CtaButton } from "@/components/ui/cta-button";
 import { getApiErrorMessage } from "@/lib/api";
+import { rotuloImpactScore } from "@/lib/impactscore";
 import { chaveSugestoes, getSugestoes, marcarSugestao, MOTIVO_DO_TALENTO } from "@/lib/recomendacoes";
 
 const acaoClass = "text-[12px] text-muted-foreground hover:text-foreground hover:underline disabled:no-underline disabled:opacity-60";
@@ -37,7 +38,7 @@ export function TalentosSugeridos({ servicoId }: { servicoId: string }) {
 
   return (
     <ul className="flex max-h-[260px] flex-col gap-3 overflow-y-auto pr-1">
-      {data.map(({ sugestaoId, talento, motivos, convidado, util }) => (
+      {data.map(({ sugestaoId, talento, motivos, convidado, util, impactScore }) => (
         <li key={sugestaoId} className="rounded-[10px] bg-foreground/[0.05] px-3 py-2.5 font-secondary">
           <div className="flex items-center gap-2">
             <Avatar nome={talento.fullName} src={talento.urlPhoto} size={26} />
@@ -50,6 +51,9 @@ export function TalentosSugeridos({ servicoId }: { servicoId: string }) {
             </CtaButton>
           </div>
           {talento.habilidades.length > 0 && <p className="mt-1.5 text-[12px] text-foreground-secondary">{talento.habilidades.join(", ")}</p>}
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            {impactScore === null ? "Novo talento" : `ImpactScore ${rotuloImpactScore({ nota: impactScore })}`}
+          </p>
           <p className="mt-1 text-[12px] text-accent-text">{motivos.map((m) => MOTIVO_DO_TALENTO[m] ?? m).join(" · ")}</p>
           <div className="mt-1.5 flex gap-5">
             <button type="button" onClick={() => agir(sugestaoId, "util")} disabled={util} className={acaoClass}>

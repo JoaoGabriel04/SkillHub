@@ -11,6 +11,7 @@ export type Sugestao = {
   motivos: string[];
   convidado: boolean;
   util: boolean;
+  impactScore: number | null;
   talento: { id: string; fullName: string; urlPhoto: string | null; cidade: string | null; habilidades: string[] };
 };
 

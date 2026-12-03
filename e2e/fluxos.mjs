@@ -204,7 +204,7 @@ const qualidades = page.locator("section", { has: page.getByRole("heading", { na
 await page.getByRole("link", { name: "Perfil" }).last().click(); await page.waitForURL("**/perfil");
 await page.locator("h1").waitFor();
 ok("perfil mostra nome e tipo de conta", (await page.textContent("h1")) === "Usuario OAuth E2E" && (await page.getByText("Colaborador", { exact: true }).isVisible()));
-ok("Colaborador vê Qualidades e Currículo", (await page.locator("main h2").allTextContents()).join(",") === "Experiências Profissionais,Habilidades,Qualidades,Currículo");
+ok("Colaborador vê Qualidades e Currículo", (await page.locator("main h2").allTextContents()).join(",") === "Experiências Profissionais,ImpactScore,Habilidades,Qualidades,Currículo");
 ok("qualidades do cadastro listadas", (await qualidades.allTextContents()).join(",") === "Designer,Técnico", (await qualidades.allTextContents()).join(","));
 
 // nome (modal de dados pessoais)
@@ -2320,6 +2320,39 @@ await convidar.click({ timeout: 10000 }).catch(() => {});
 await pV.getByRole("button", { name: "Convidado" }).first().waitFor({ timeout: 10000 }).catch(() => {});
 ok("v1 (tela): o cliente vê os talentos do pedido e convida", outro.status === 201 && (await pV.getByRole("button", { name: "Convidado" }).count()) >= 1);
 await ctxV.close();
+}
+
+// ImpactScore v1 (Fase 22): avaliações técnicas, comportamentais e volume
+{
+const idDe = async (token) => (await chamar("GET", "/auth/me", token)).corpo.user.id;
+const talento = await contaPerfil("is", "900.000.034-01", "colaborador");
+const cliente = await contaPerfil("iscliente", "900.000.034-02", "cliente");
+const idT = await idDe(talento), idC = await idDe(cliente);
+const ver = (token, id = idT) => chamar("GET", `/usuarios/${id}/impactscore`, token);
+const zero = await ver(talento);
+ok("impactscore: sem avaliações é novo talento, sem número", zero.status === 200 && zero.corpo.novoTalento === true && zero.corpo.nota === null && zero.corpo.versao === "is-1.0");
+for (let i = 0; i < 3; i++) {
+  const s = await chamar("POST", "/servicos", cliente, { titulo: `IS: pedido ${i}`, descricao: "Pedido do teste do índice", categoria: "Tecnologia", remuneracao: null, prazo: null });
+  const c = await chamar("POST", `/servicos/${s.corpo.servico.id}/candidaturas`, talento, { mensagem: "Posso fazer este pedido." });
+  await chamar("POST", `/candidaturas/${c.corpo.candidatura.id}/aceitar`, cliente);
+  await chamar("POST", `/servicos/${s.corpo.servico.id}/concluir`, cliente);
+  await chamar("POST", `/servicos/${s.corpo.servico.id}/avaliacoes`, cliente, { notaTecnica: 5, notaComportamental: 4, comentario: null });
+}
+const tres = await ver(talento);
+ok("impactscore: com 3 avaliações tem número de 1 a 5 e o dono vê o detalhamento", tres.status === 200 && !tres.corpo.novoTalento &&
+  tres.corpo.nota >= 1 && tres.corpo.nota <= 5 && tres.corpo.detalhe.interacoes === 3 && tres.corpo.detalhe.tecnica > tres.corpo.detalhe.comportamental, JSON.stringify(tres.corpo));
+const outro = await ver(cliente);
+ok("impactscore: os outros veem o resultado, sem o detalhamento", outro.status === 200 && outro.corpo.nota === tres.corpo.nota && outro.corpo.detalhe === undefined);
+ok("impactscore: Cliente não tem índice (404); sem token 401", (await ver(talento, idC)).status === 404 && (await ver()).status === 401);
+const metricas = execFileSync("docker", ["compose", "-f", COMPOSE_FILE, "exec", "-T", "backend", "npm", "run", "-s", "impactscore:metricas"], { encoding: "utf8" });
+ok("impactscore (métricas): média e confiança, sem dado pessoal", /média do índice/.test(metricas) && /validade preditiva/.test(metricas) && !/@example\.com|Candidaturas is/.test(metricas));
+const { c: ctxIs, p: pIs } = await contextoPed("e2e.candidaturas.is@example.com");
+await pIs.goto(B + "/perfil");
+const secao = pIs.getByRole("region", { name: "ImpactScore" });
+await secao.getByText("Comportamental", { exact: true }).waitFor({ timeout: 15000 }).catch(() => {});
+ok("impactscore (tela): o Perfil mostra o número e as três partes", (await secao.getByText("Técnica", { exact: true }).count()) === 1 &&
+  (await secao.getByText("Volume (3 concluídos)").count()) === 1);
+await ctxIs.close();
 }
 
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));

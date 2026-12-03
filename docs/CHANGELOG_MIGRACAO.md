@@ -37,6 +37,31 @@
 
 ---
 
+## Fase 22 (parte): ImpactScore v1
+
+**Data:** 2026-12-03
+**Status:** Commitada na `main` local, sem push
+
+### O que mudou
+
+- **Fórmula `is-1.0`** (PDF, Seção 6): média de três partes iguais, de 1 a 5: avaliações técnicas, comportamentais e volume concluído (serviços executados e produtos vendidos, escala logarítmica, 20 = 5).
+- Notas suavizadas para a média geral (peso de 3 avaliações); abaixo de 3 avaliações, "Novo talento", sem número.
+- Só colaboradores. O dono vê o detalhamento; os outros, o resultado (`GET /usuarios/:id/impactscore`), inclusive nos talentos sugeridos ao cliente.
+- Calculado na consulta, sem tabela nova.
+- `npm run impactscore:metricas`: média do índice e correlação entre o índice anterior a cada avaliação e a nota dada nela (validade preditiva).
+
+### Verificação
+
+- `npm run check:impactscore`: 6 casos. tsc, eslint, checks. E2E: 427 de 427.
+
+### Pendências
+
+- O orientador precisa confirmar as partes (o documento de decisões, não aprovado, propunha qualidade, confiabilidade e agilidade), os pesos e a definição de confiança.
+- O índice não entra na ordenação do SkillMatch.
+- Sem análise de comentários (PLN) e sem foto periódica do índice.
+
+---
+
 ## Fase 21A: habilidades padronizadas
 
 **Data:** 2026-12-03
