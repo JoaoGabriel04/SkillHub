@@ -7,6 +7,7 @@ import { EVENTO_FUNDOS } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { BuscaGlobal } from "./busca-global";
 import { colaboradores, eventos } from "./mock";
+import { ParaVoce } from "./para-voce";
 import { ProdutosRelevantes } from "./produtos-relevantes";
 import { ServicosRecentes } from "./servicos-recentes";
 
@@ -83,6 +84,9 @@ export default function InicioPage() {
 
         <ProdutosRelevantes />
       </div>
+
+      {/* Fase 21B: só para Colaborador; fora da grade para não mexer no layout das duas colunas */}
+      <ParaVoce />
     </main>
   );
 }

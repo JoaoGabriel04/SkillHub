@@ -3,6 +3,7 @@ import { AppError } from "../../utils/AppError.js";
 import { toAutorResumo } from "../../utils/autorResumo.js";
 import creditoService from "../credito/credito.service.js";
 import { toServicoResposta } from "../servico/servico.service.js";
+import recomendacaoService from "../recomendacao/recomendacao.service.js";
 import candidaturaRepository, { type CandidaturaComColaborador, type CandidaturaComServico } from "./candidatura.repository.js";
 import type { CandidatarInput } from "./candidatura.schema.js";
 
@@ -45,7 +46,9 @@ const candidaturaService = {
     if (servico.autorId === usuarioId) throw new AppError("Você não pode se candidatar ao próprio pedido", 403);
     if (servico.status !== "ABERTO") throw new AppError("Este pedido não está mais aberto", 409);
     try {
-      return toCandidaturaResposta(await candidaturaRepository.criar({ ...dados, servicoId, colaboradorId: usuarioId }));
+      const criada = await candidaturaRepository.criar({ ...dados, servicoId, colaboradorId: usuarioId });
+      await recomendacaoService.registrarPasso(usuarioId, servicoId, "candidatouEm"); // Fase 21B
+      return toCandidaturaResposta(criada);
     } catch (err) {
       // @@unique([servicoId, colaboradorId])
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
@@ -79,6 +82,8 @@ const candidaturaService = {
     await candidaturaRepository.aceitar(id, candidatura.servicoId, candidatura.colaboradorId, (tx, { autorId, valor }) =>
       creditoService.reservar(tx, candidatura.servicoId, autorId, valor)
     );
+    // Fase 21B: só depois de a contratação dar certo (fora da transação, não mexe nos créditos)
+    await recomendacaoService.registrarPasso(candidatura.colaboradorId, candidatura.servicoId, "aceitaEm");
     return toCandidaturaResposta((await candidaturaRepository.buscarComColaborador(id))!);
   },
 };

@@ -9,6 +9,34 @@
 
 ---
 
+## Fase 21B: registro das recomendações
+
+**Data:** 2026-12-02
+**Status:** Commitada na `main` local, sem PR
+**Plano:** `docs/planos/PLANO_21B.md`, aprovado com D1 a D5
+
+### O que mudou
+
+- **Tabela `Recomendacao`:** pessoa, pedido (`SetNull`), versão, grupo, posição, motivo e as datas de cada passo (mostrada, clicada, candidatou, aceita, descartada). Única por (pessoa, pedido, versão). Só ids.
+- **Baseline `v0` (grupo `CONTROLE`):** pedidos abertos das áreas do questionário, do mais novo ao mais antigo, sem o próprio, o já candidatado, o vencido nem o descartado. Quem pulou recebe os gerais, com o motivo `GERAL`. Só Colaborador.
+- **API:** `GET /recomendacoes`, `POST /recomendacoes/:id/clique` e `/descartar`.
+- **Candidatura e aceite** marcam a data **depois** de a operação dar certo; uma falha no registro não impede a contratação nem toca nos créditos (difere da especificação, D4).
+- **Tela:** linha "Para você" no Início, só para Colaborador, com o motivo e "Não é para mim".
+- Um teste da 18C que conferia o card sem esperar a lista ganhou a espera.
+
+### Limitações
+
+- "Mostrada" é entregue pela API, não necessariamente vista. A precisão calculada depois é um piso.
+- Só existe o `v0`: ainda não há comparação A/B nem algoritmo com pontuação (21C).
+
+### Validação
+
+- `prisma migrate status`, `tsc` (front e back), `eslint`, `next build`, `check:cores`, `check:contrast`, `check:creditos` e `check:estoque` passam.
+- E2E, 400 verificações (385 antes), 5 rodadas: 398, **400**, **400**, 399, 399. **A regra de 5 rodadas seguidas sem falha NÃO foi cumprida.** Falhas: aviso de LCP de imagem do Unsplash (2 vezes) e upload no Cloudinary (1), por rede; e o teste da 18C sem espera (1), corrigido depois das rodadas e **não repetido**.
+- Não rodou: comparação byte a byte das telas e conferência visual da linha "Para você".
+
+---
+
 ## Conserto da 19A (Comunidade) e questionário inicial de preferências (começo da 21)
 
 **Data:** 2026-12-02

@@ -1961,6 +1961,7 @@ ok("avaliações do pedido (tela): depois de avaliar, o card mostra Concluído",
 const { c: ctxVAv, p: pVAv } = await contextoPed(vendA.email);
 await pVAv.goto(B + "/produtos"); await tituloProdutos(pVAv);
 const cardVendaAv = pVAv.getByRole("region", { name: "Suas vendas" }).getByRole("button", { name: /Vaso tela E2E/ });
+await cardVendaAv.getByText(/Não avaliado/).waitFor({ timeout: 8000 }).catch(() => {});
 ok("avaliações do pedido (tela): o card da venda concluída mostra Não avaliado para o vendedor", await cardVendaAv.getByText(/Não avaliado/).isVisible());
 await cardVendaAv.click();
 const dVendAv = pVAv.getByRole("dialog", { name: "Pedido de Vaso tela E2E" });
@@ -2134,6 +2135,77 @@ ok("questionário (tela): respondido, o site abre normalmente", pQ.url().endsWit
 const puladas = await chamar("PUT", "/preferencias", tokenQ, { pulado: true });
 ok("questionário: pular grava e conta como respondido", puladas.status === 200 && puladas.corpo.respondido === true && puladas.corpo.preferencia.pulado === true);
 await ctxQ.close();
+
+// SkillMatch, Fase 21B: baseline v0 e o registro do que foi entregue e do que a pessoa fez
+{ // bloco próprio: os nomes daqui não colidem com os das seções anteriores
+const idDe = async (token) => (await chamar("GET", "/auth/me", token)).corpo.user.id;
+const colabR = await contaPerfil("rec", "900.000.031-01", "colaborador");
+const colabR2 = await contaPerfil("rec2", "900.000.031-02", "colaborador");
+const clienteR = await contaPerfil("reccliente", "900.000.031-03", "cliente");
+const idR = await idDe(colabR), idR2 = await idDe(colabR2);
+await chamar("PUT", "/preferencias", colabR, { areas: ["Reparos e Serviços Técnicos"], objetivos: ["Explorar possibilidades"], especialidades: [], atendimento: ["Presencial"] });
+await chamar("PUT", "/preferencias", colabR2, { pulado: true });
+const pedidoRec = async (token, titulo, categoria = "Reparos e Manutenção") => {
+  const r = await chamar("POST", "/servicos", token, { titulo, descricao: "Pedido do teste de recomendação", categoria, remuneracao: null, prazo: null });
+  if (r.status !== 201) throw new Error(`pedido de recomendação: ${r.status} ${JSON.stringify(r.corpo)}`);
+  return r.corpo.servico.id;
+};
+const sTec = await pedidoRec(clienteR, "Rec: site simples", "Tecnologia");
+const sVencido = await pedidoRec(clienteR, "Rec: vencido");
+sql(`update "Servico" set prazo = now() - interval '3 days' where id = '${sVencido}'`);
+const sDescartar = await pedidoRec(clienteR, "Rec: tomada");
+const sCandidatar = await pedidoRec(clienteR, "Rec: chuveiro");
+const sProprio = await pedidoRec(colabR, "Rec: pedido meu");
+const recomendar = (token) => chamar("GET", "/recomendacoes", token);
+const idsDe = (r) => r.corpo.recomendacoes.map((x) => x.servico.id);
+ok("recomendações: sem token 401; Cliente recebe 403", (await recomendar()).status === 401 && (await recomendar(clienteR)).status === 403);
+const rec1 = await recomendar(colabR);
+const reg = (userId, servicoId, coluna) => sql(`select coalesce("${coluna}"::text, 'null') from "Recomendacao" where "userId" = '${userId}' and "servicoId" = '${servicoId}'`);
+ok("recomendações: pela área do questionário, mais novos primeiro, sem o próprio, o vencido nem outra categoria", rec1.status === 200 && idsDe(rec1)[0] === sCandidatar &&
+  idsDe(rec1).includes(sDescartar) && !idsDe(rec1).includes(sTec) && !idsDe(rec1).includes(sProprio) && !idsDe(rec1).includes(sVencido) &&
+  rec1.corpo.recomendacoes.every((x) => x.motivo === "AREA_DE_INTERESSE"), JSON.stringify(idsDe(rec1)));
+ok("recomendações: a entrega é registrada como v0, grupo CONTROLE, com posição", reg(idR, sCandidatar, "posicao") === "1" && reg(idR, sCandidatar, "versao") === "v0" &&
+  reg(idR, sCandidatar, "grupo") === "CONTROLE" && reg(idR, sCandidatar, "mostradaEm") !== "null");
+ok("recomendações: sem dados pessoais", semDadosPessoais(rec1.corpo));
+const linhasRec = () => sql(`select count(*) || '|' || min("mostradaEm") from "Recomendacao" where "userId" = '${idR}'`);
+const antesRec = linhasRec(); await recomendar(colabR);
+ok("recomendações: pedir de novo não duplica nem muda a primeira data", linhasRec() === antesRec, `${antesRec} -> ${linhasRec()}`);
+const daLista = (servicoId) => rec1.corpo.recomendacoes.find((x) => x.servico.id === servicoId).recomendacaoId;
+const clicar = (id, token) => chamar("POST", `/recomendacoes/${id}/clique`, token);
+const c1 = await clicar(daLista(sCandidatar), colabR); const data1 = reg(idR, sCandidatar, "clicadaEm"); const c2 = await clicar(daLista(sCandidatar), colabR);
+ok("recomendações: o clique grava só a primeira vez", c1.status === 204 && c2.status === 204 && data1 !== "null" && reg(idR, sCandidatar, "clicadaEm") === data1);
+ok("recomendações: outra pessoa recebe 403; id inexistente ou inválido, 404", (await clicar(daLista(sCandidatar), colabR2)).status === 403 &&
+  (await clicar("00000000-0000-4000-8000-000000000000", colabR)).status === 404 && (await clicar("abc", colabR)).status === 404);
+const desc = await chamar("POST", `/recomendacoes/${daLista(sDescartar)}/descartar`, colabR);
+ok("recomendações: \"Não é para mim\" grava e o pedido não volta", desc.status === 204 && reg(idR, sDescartar, "descartadaEm") !== "null" && !idsDe(await recomendar(colabR)).includes(sDescartar));
+const candR = await chamar("POST", `/servicos/${sCandidatar}/candidaturas`, colabR, { mensagem: "Posso fazer isso amanhã." });
+ok("recomendações: candidatar-se marca a data e o pedido sai da lista", candR.status === 201 && reg(idR, sCandidatar, "candidatouEm") !== "null" && !idsDe(await recomendar(colabR)).includes(sCandidatar));
+const aceR = await chamar("POST", `/candidaturas/${candR.corpo.candidatura.id}/aceitar`, clienteR);
+ok("recomendações: o aceite marca a data, sem apagar o clique", aceR.status === 200 && reg(idR, sCandidatar, "aceitaEm") !== "null" && reg(idR, sCandidatar, "clicadaEm") === data1);
+const rGeral = await recomendar(colabR2);
+ok("recomendações: quem pulou o questionário recebe as gerais", rGeral.status === 200 && rGeral.corpo.recomendacoes.length > 0 && rGeral.corpo.recomendacoes.every((x) => x.motivo === "GERAL"));
+// tela
+const { c: ctxRec, p: pRec } = await contextoPed("e2e.candidaturas.rec2@example.com");
+await pRec.goto(B + "/inicio");
+const paraVoce = pRec.getByRole("region", { name: "Para você" });
+await paraVoce.waitFor({ timeout: 15000 }).catch(() => {});
+const antesTela = await paraVoce.getByRole("button", { name: "Não é para mim" }).count();
+await paraVoce.getByRole("button", { name: "Não é para mim" }).first().click();
+await pRec.waitForTimeout(1500);
+ok("recomendações (tela): a linha Para você aparece e \"Não é para mim\" registra o descarte", antesTela > 0 &&
+  sql(`select count(*) from "Recomendacao" where "userId" = '${idR2}' and "descartadaEm" is not null`) === "1", `${antesTela}`);
+await ctxRec.close();
+const { c: ctxRecC, p: pRecC } = await contextoPed("e2e.candidaturas.reccliente@example.com");
+await pRecC.goto(B + "/inicio"); await pRecC.getByRole("heading", { name: "SkillHub" }).waitFor({ timeout: 15000 }); await pRecC.waitForTimeout(1500);
+ok("recomendações (tela): o Cliente não vê a linha Para você", (await pRecC.getByRole("region", { name: "Para você" }).count()) === 0);
+await ctxRecC.close();
+// histórico: o pedido apagado fica sem id; a conta excluída leva as linhas
+const totalR2 = Number(sql(`select count(*) from "Recomendacao" where "userId" = '${idR2}'`));
+sql(`delete from "Servico" where id = '${sDescartar}'`);
+ok("recomendações: apagar o pedido mantém a linha sem o id dele", sql(`select count(*) from "Recomendacao" where "userId" = '${idR}' and "servicoId" is null`) === "1");
+const saiuR2 = await chamar("DELETE", "/user", colabR2, { password: "senha123" });
+ok("recomendações: excluir a conta apaga as linhas dela", totalR2 > 0 && saiuR2.status === 204 && sql(`select count(*) from "Recomendacao" where "userId" = '${idR2}'`) === "0");
+}
 
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();
