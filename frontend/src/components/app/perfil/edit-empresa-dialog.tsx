@@ -9,7 +9,7 @@ import { ProfileDialog } from "./profile-dialog";
 
 type Props = { user: User; open: boolean; onOpenChange: (open: boolean) => void };
 
-const campo = "mt-1 w-full border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
+const campo = "mt-1 w-full border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
 
 export function EditEmpresaDialog({ user, open, onOpenChange }: Props) {
   const setUser = useAuthStore((s) => s.setUser);
@@ -43,7 +43,7 @@ export function EditEmpresaDialog({ user, open, onOpenChange }: Props) {
       onSubmit={save}
     >
       <label className="block">
-        <span className="text-[12px] text-muted-foreground">Ramo</span>
+        <span className="text-[15px] text-muted-foreground">Ramo</span>
         <select value={ramo} onChange={(e) => setRamo(e.target.value)} className={`${campo} cursor-pointer`}>
           <option value="" className="bg-background">
             Não informar
@@ -56,9 +56,9 @@ export function EditEmpresaDialog({ user, open, onOpenChange }: Props) {
         </select>
       </label>
       <label className="mt-4 block">
-        <span className="text-[12px] text-muted-foreground">Apresentação</span>
+        <span className="text-[15px] text-muted-foreground">Apresentação</span>
         <textarea value={sobre} onChange={(e) => setSobre(e.target.value)} rows={4} maxLength={500} className={`${campo} resize-none`} />
-        <span className="block text-right text-[11px] text-muted-foreground">{sobre.length}/500</span>
+        <span className="block text-right text-[14px] text-muted-foreground">{sobre.length}/500</span>
       </label>
     </ProfileDialog>
   );

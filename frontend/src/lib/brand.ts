@@ -42,3 +42,11 @@ export const EVENTO_FUNDOS = {
   petroleo: { fundo: "bg-[linear-gradient(135deg,#0a736e_0%,#0e9f97_100%)]", icone: "text-foreground" },
 } as const;
 export type EventoFundo = keyof typeof EVENTO_FUNDOS;
+
+// Barra e rótulo de cada categoria de pedido nas listas (decorativas; o nome da categoria vai escrito ao lado)
+export const CORES_CATEGORIA = {
+  "Educação": "#7aa2ff",
+  "Tecnologia": "#29c3dc",
+  "Design e Arte": "#c08bff",
+  "Reparos e Manutenção": "#5fd6a0",
+} as const;

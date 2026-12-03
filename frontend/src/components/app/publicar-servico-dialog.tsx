@@ -22,10 +22,10 @@ const paraCampoData = (iso: string | null) => {
 };
 
 const campoClass =
-  "mt-1 w-full border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
+  "mt-1 w-full border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
 
 function Erro({ children }: { children?: string }) {
-  return children ? <p className="mt-1 text-[12px] text-danger">{children}</p> : null;
+  return children ? <p className="mt-1 text-[15px] text-danger">{children}</p> : null;
 }
 
 // Publicar um pedido de serviço (POST /servicos), ou editar um (PATCH, Fase 17B), na casca dos modais
@@ -95,12 +95,12 @@ export function PublicarServicoDialog({ open, onOpenChange, servico }: Props) {
           <Erro>{erros.titulo}</Erro>
         </div>
         <label className="block">
-          <span className="text-[12px] text-muted-foreground">Descrição</span>
+          <span className="text-[15px] text-muted-foreground">Descrição</span>
           <textarea rows={3} maxLength={1000} placeholder="O que precisa ser feito, quando e onde" className={`${campoClass} resize-none`} {...campo("descricao")} />
           <Erro>{erros.descricao}</Erro>
         </label>
         <label className="block">
-          <span className="text-[12px] text-muted-foreground">Categoria</span>
+          <span className="text-[15px] text-muted-foreground">Categoria</span>
           <select className={`${campoClass} cursor-pointer`} {...campo("categoria")}>
             <option value="" disabled className="bg-background">
               Escolha
@@ -124,7 +124,7 @@ export function PublicarServicoDialog({ open, onOpenChange, servico }: Props) {
           {habilidades.length > 0 && (
             <ul className="mt-3 flex flex-col gap-2">
               {habilidades.map((h) => (
-                <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px]">
                   <span className="min-w-0 flex-1 truncate text-foreground">{h.nome}</span>
                   {/* comportamental é sempre desejável (catálogo, Seção 9) */}
                   {h.tipo === "TECNICA" && (

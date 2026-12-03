@@ -63,7 +63,7 @@ export function EditQualidadesDialog({ user, open, onOpenChange }: Props) {
       {draft.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {draft.map((c) => (
-            <li key={c} className="flex items-center gap-2 rounded-full bg-foreground/10 py-1 pr-2 pl-3 text-[14px] text-foreground">
+            <li key={c} className="flex items-center gap-2 bg-foreground/10 py-1 pr-2 pl-3 text-[17px] text-foreground">
               {c}
               <button
                 type="button"
@@ -71,13 +71,13 @@ export function EditQualidadesDialog({ user, open, onOpenChange }: Props) {
                 aria-label={`Remover ${c}`}
                 className="text-foreground-secondary hover:text-foreground"
               >
-                <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+                <FontAwesomeIcon icon={faXmark} className="text-[15px]" />
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-[13px] text-muted-foreground">Nenhuma qualidade ainda.</p>
+        <p className="text-[16px] text-muted-foreground">Nenhuma qualidade ainda.</p>
       )}
       <div className="mt-4 flex items-center gap-3 border-b border-field pb-2 focus-within:border-foreground">
         <input
@@ -88,7 +88,7 @@ export function EditQualidadesDialog({ user, open, onOpenChange }: Props) {
           aria-label="Nova qualidade"
           maxLength={40}
           autoFocus
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-[17px] text-foreground outline-none placeholder:text-muted-foreground"
         />
         <button type="button" onClick={add} aria-label="Adicionar qualidade" className="text-accent-text hover:text-foreground">
           <FontAwesomeIcon icon={faPlus} />

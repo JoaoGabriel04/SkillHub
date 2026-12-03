@@ -1,80 +1,71 @@
 "use client";
 
 import useSWR from "swr";
-import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBook, faCalendarDay, faPlus } from "@fortawesome/free-solid-svg-icons";
-import { ScrollRow } from "@/components/app/scroll-row";
+import { Colmeia } from "@/components/app/colmeia";
+import { SectionHeader } from "@/components/app/section-header";
 import { TransitionLink } from "@/components/motion/page-transition";
 import { ctaButtonClass } from "@/components/ui/cta-button";
-import { EVENTO_FUNDOS, type EventoFundo } from "@/lib/brand";
 import { GUIA_ESSENCIAL } from "@/lib/destaques";
 import { chaveProximosEventos, getProximosEventos } from "@/lib/postagens";
-import { cn } from "@/lib/utils";
 
-type Banner = { id: string; titulo: string; descricao: string; cta: string; href: string; icon: IconDefinition };
+const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "UTC", day: "2-digit" });
+const mes = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "UTC", month: "short" }).replace(".", "");
 
-const FUNDOS = Object.keys(EVENTO_FUNDOS) as EventoFundo[];
-const data = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "UTC", day: "2-digit", month: "2-digit" });
-
-// Fase 19B: os próximos eventos publicados na Comunidade, mais o guia editorial. Sem evento, o convite a publicar.
+// Os próximos eventos publicados na Comunidade (Fase 19B): o mais perto em destaque, os outros em lista.
+// Sem evento, o convite a publicar. Embaixo, o guia editorial.
 export function Eventos() {
   const { data: eventos, error } = useSWR(chaveProximosEventos, getProximosEventos);
-
-  const banners: Banner[] = (eventos ?? []).map((e) => ({
-    id: e.id,
-    titulo: e.titulo ?? "Evento",
-    descricao: `${data(e.dataEvento!)}, por ${e.autor.fullName}. ${e.conteudo}`,
-    cta: "Ver evento",
-    href: "/comunidade",
-    icon: faCalendarDay,
-  }));
-  if (eventos?.length === 0 || error)
-    banners.push({
-      id: "sem-evento",
-      titulo: "Sem eventos",
-      descricao: "Nenhum evento marcado por enquanto. Colaboradores e empresas podem publicar o primeiro na Comunidade.",
-      cta: "Publicar",
-      href: "/comunidade",
-      icon: faPlus,
-    });
-  banners.push({ id: "guia", ...GUIA_ESSENCIAL, icon: faBook });
+  const [primeiro, ...outros] = eventos ?? [];
 
   return (
-    // a chave refaz o carrossel quando os eventos chegam, para os pontos baterem com os itens
-    <ScrollRow key={banners.length} label="Eventos" dots className="mt-[4px] sm:mt-5 xl:mt-8">
-      {banners.map((banner, i) => {
-        const fundo = EVENTO_FUNDOS[FUNDOS[i % FUNDOS.length]];
-        return (
-          <article
-            key={banner.id}
-            className="flex h-[132px] w-[86%] max-w-[341px] items-center gap-4 rounded-[10px] bg-surface py-[15px] pr-[11px] pl-[14px] shadow-(--shadow-raised) sm:h-[156px] sm:w-[400px] sm:max-w-none sm:gap-5 sm:py-5 sm:pr-4 sm:pl-5 lg:w-[440px] xl:h-[208px] xl:w-full xl:gap-8 xl:p-8"
-          >
-            <div className="flex h-full min-w-0 flex-1 flex-col xl:justify-center">
-              <h2 className="truncate text-[18px] leading-tight font-bold text-foreground sm:text-[21px] xl:text-[24px]">{banner.titulo}</h2>
-              <p className="mt-[9px] line-clamp-3 text-[10.5px] leading-[1.2] text-foreground-secondary sm:text-[13px] xl:mt-4 xl:text-[15px]">
-                {banner.descricao}
-              </p>
-              <TransitionLink
-                href={banner.href}
-                className={cn(ctaButtonClass, "mt-auto flex w-[89px] justify-center py-[4px] sm:w-[110px] sm:py-[6px] sm:text-[13px] xl:mt-6")}
-              >
-                {banner.cta}
-              </TransitionLink>
-            </div>
-            <div
-              aria-hidden
-              className={cn(
-                "flex h-[101px] w-[85px] shrink-0 items-center justify-center rounded-[6px] sm:h-[116px] sm:w-[100px] xl:h-[152px] xl:w-[128px] xl:rounded-[8px]",
-                fundo.fundo,
-                fundo.icone
-              )}
-            >
-              <FontAwesomeIcon icon={banner.icon} className="text-[34px] opacity-90 xl:text-[48px]" />
-            </div>
-          </article>
-        );
-      })}
-    </ScrollRow>
+    <section aria-label="Eventos">
+      <SectionHeader title="Próximo evento" />
+      {primeiro && (
+        <article className="painel relative mt-3 overflow-hidden p-4">
+          <div className="capa-fundo opacity-30">
+            <Colmeia semente={7} colunas={14} linhas={7} />
+          </div>
+          <div className="relative">
+            <p className="flex items-baseline gap-2 text-accent-text">
+              <span className="font-jersey-25 text-[58px] leading-[0.9]">{dia(primeiro.dataEvento!)}</span>
+              <span className="font-jersey-20 text-[23px]">{mes(primeiro.dataEvento!)}</span>
+            </p>
+            <h3 className="mt-2 font-jersey-25 text-[23px] leading-[1.1] text-foreground">{primeiro.titulo ?? "Evento"}</h3>
+            <p className="mt-1 line-clamp-3 text-[16px] text-foreground-secondary">
+              {primeiro.conteudo} Publicado por {primeiro.autor.fullName}.
+            </p>
+            <TransitionLink href="/comunidade" className={`${ctaButtonClass} mt-3`}>
+              Ver evento
+            </TransitionLink>
+          </div>
+        </article>
+      )}
+      {outros.map((e) => (
+        <article key={e.id} className="painel mt-2 flex items-center justify-between gap-3 px-4 py-2.5">
+          <h3 className="min-w-0 truncate text-[17px] text-foreground">{e.titulo ?? "Evento"}</h3>
+          <span className="shrink-0 text-[15px] text-accent-text">
+            {dia(e.dataEvento!)} {mes(e.dataEvento!)}
+          </span>
+        </article>
+      ))}
+      {(eventos?.length === 0 || error) && (
+        <article className="painel mt-3 p-4">
+          <h3 className="text-[19px] text-foreground">Sem eventos</h3>
+          <p className="mt-1 text-[16px] text-muted-foreground">
+            Nenhum evento marcado por enquanto. Colaboradores e empresas podem publicar o primeiro na Comunidade.
+          </p>
+          <TransitionLink href="/comunidade" className={`${ctaButtonClass} bt-fraco mt-3`}>
+            Publicar
+          </TransitionLink>
+        </article>
+      )}
+      <article className="painel mt-2 p-4">
+        <h3 className="text-[19px] text-foreground">{GUIA_ESSENCIAL.titulo}</h3>
+        <p className="mt-1 text-[16px] text-muted-foreground">{GUIA_ESSENCIAL.descricao}</p>
+        <TransitionLink href={GUIA_ESSENCIAL.href} className="mt-2 inline-block text-[16px] text-accent-text hover:text-foreground">
+          {GUIA_ESSENCIAL.cta}
+        </TransitionLink>
+      </article>
+    </section>
   );
 }

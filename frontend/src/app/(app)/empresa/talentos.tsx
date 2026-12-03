@@ -9,9 +9,9 @@ import { getApiErrorMessage } from "@/lib/api";
 import { chavePipeline, ETAPAS, getTalentos, salvarTalento, type FiltrosTalentos, type PaginaTalentos } from "@/lib/empresa";
 import { Cartao } from "./cartao";
 
-const campo = "mt-1 w-full border-b border-field bg-transparent pb-1 text-[14px] text-foreground outline-none focus:border-foreground";
+const campo = "mt-1 w-full border-b border-field bg-transparent pb-1 text-[17px] text-foreground outline-none focus:border-foreground";
 const botao =
-  "rounded-full border border-glass-border px-3 py-1 text-[12px] text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50";
+  " border border-glass-border px-3 py-1 text-[15px] text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50";
 const SEM_FILTROS: FiltrosTalentos = { qualidade: "", cidade: "", notaMinima: "", somenteNovos: false, ordem: "recentes" };
 
 // Os filtros valem ao enviar o formulário. Não há ranking sugerido: a ordem padrão é a de cadastro.
@@ -48,15 +48,15 @@ export function Talentos() {
         }}
         className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-3 lg:grid-cols-6"
       >
-        <label className="text-[11px] text-muted-foreground">
+        <label className="text-[14px] text-muted-foreground">
           Qualidade
           <input value={rascunho.qualidade} onChange={(e) => mudar({ qualidade: e.target.value })} maxLength={40} className={campo} />
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label className="text-[14px] text-muted-foreground">
           Cidade
           <input value={rascunho.cidade} onChange={(e) => mudar({ cidade: e.target.value })} maxLength={60} className={campo} />
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label className="text-[14px] text-muted-foreground">
           Nota mínima
           <select value={rascunho.notaMinima} onChange={(e) => mudar({ notaMinima: e.target.value })} className={campo}>
             {["", "3", "4", "4.5"].map((v) => (
@@ -66,7 +66,7 @@ export function Talentos() {
             ))}
           </select>
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label className="text-[14px] text-muted-foreground">
           Ordem
           <select value={rascunho.ordem} onChange={(e) => mudar({ ordem: e.target.value as FiltrosTalentos["ordem"] })} className={campo}>
             <option value="recentes" className="bg-background">
@@ -77,27 +77,27 @@ export function Talentos() {
             </option>
           </select>
         </label>
-        <label className="flex items-center gap-2 pb-1 text-[12px] text-foreground-secondary">
+        <label className="flex items-center gap-2 pb-1 text-[15px] text-foreground-secondary">
           <input type="checkbox" checked={rascunho.somenteNovos} onChange={(e) => mudar({ somenteNovos: e.target.checked })} />
           Só novos talentos
         </label>
-        <button type="submit" className="rounded-[6px] bg-accent px-4 py-2 text-[13px] font-semibold text-accent-foreground hover:bg-accent-hover">
+        <button type="submit" className="bt">
           Filtrar
         </button>
       </form>
 
       {erro && (
-        <p role="alert" className="mt-3 text-[13px] text-danger">
+        <p role="alert" className="mt-3 text-[16px] text-danger">
           {erro}
         </p>
       )}
       {paginas.error && (
-        <p role="alert" className="mt-3 text-[13px] text-danger">
+        <p role="alert" className="mt-3 text-[16px] text-danger">
           Não foi possível carregar os talentos.
         </p>
       )}
-      {!talentos && !paginas.error && <p className="mt-3 text-[13px] text-muted-foreground">Carregando...</p>}
-      {talentos?.length === 0 && <p className="mt-3 font-secondary text-[13px] text-muted-foreground">Nenhum talento com esses filtros.</p>}
+      {!talentos && !paginas.error && <p className="mt-3 text-[16px] text-muted-foreground">Carregando...</p>}
+      {talentos?.length === 0 && <p className="mt-3 text-[16px] text-muted-foreground">Nenhum talento com esses filtros.</p>}
 
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {talentos?.map((t) => (
@@ -106,7 +106,7 @@ export function Talentos() {
               <Cartao talento={t}>
                 <div className="mt-2 flex justify-end">
                   {t.etapa ? (
-                    <span className="text-[12px] text-muted-foreground">No pipeline: {ETAPAS.find((e) => e.valor === t.etapa)!.rotulo}</span>
+                    <span className="text-[15px] text-muted-foreground">No pipeline: {ETAPAS.find((e) => e.valor === t.etapa)!.rotulo}</span>
                   ) : (
                     <button type="button" onClick={() => salvar(t.id)} className={botao}>
                       Salvar

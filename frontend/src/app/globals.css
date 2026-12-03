@@ -261,3 +261,436 @@
     scrollbar-color: var(--border-input) transparent;
   }
 }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   Páginas internas: o mesmo desenho das telas de entrada (fontes Jersey, cantos retos, contorno de 1px,
+   sublinhado com brilho, hexágonos). Só vale enquanto a casca logada está na tela ([data-interno]), e o
+   seletor no <html> alcança também os diálogos e menus, que são desenhados fora dela (portais).
+   ────────────────────────────────────────────────────────────────────────────── */
+:root {
+  --hexa: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  --grad-hexa: linear-gradient(160deg, #1a8fe3, #29c3dc 45%, #93e7e2);
+  --linha: rgba(15, 26, 25, 0.12);
+  --linha-forte: rgba(15, 26, 25, 0.32);
+  --painel: linear-gradient(100deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.84));
+  --capa-fundo: linear-gradient(100deg, #ffffff 20%, #dcf1f2);
+  --capa-titulo: linear-gradient(180deg, #0a5f6e, #0a736e);
+  --trilho-fundo: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(244, 247, 247, 0.96));
+  --faixa-fundo: rgba(244, 247, 247, 0.86);
+  --celula: #e9efee;
+  --celula-apagada: #cfd9d8;
+  --ambiente-opacidade: 0.06;
+}
+.dark {
+  --linha: rgba(160, 226, 226, 0.13);
+  --linha-forte: rgba(226, 242, 242, 0.3);
+  --painel: linear-gradient(100deg, rgba(19, 27, 29, 0.86), rgba(13, 15, 16, 0.86));
+  --capa-fundo: linear-gradient(100deg, #0a1417 20%, #0b2229);
+  --capa-titulo: var(--brand-title-gradient);
+  --trilho-fundo: linear-gradient(180deg, rgba(8, 16, 18, 0.9), rgba(8, 9, 10, 0.94));
+  --faixa-fundo: rgba(13, 14, 15, 0.82);
+  --celula: #161b1c;
+  --celula-apagada: #28302f;
+  --ambiente-opacidade: 0.55;
+}
+
+html:has([data-interno]) body {
+  --font-inter: var(--font-jersey-15);
+  --font-poppins: var(--font-jersey-15);
+  font-family: var(--font-jersey-15), sans-serif;
+  font-synthesis: none;
+  line-height: 1.35;
+}
+html:has([data-interno]) :is(h1, h2, h3, h4, b, strong) {
+  font-weight: 400;
+}
+
+@layer components {
+  .ambiente {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    background: var(--background);
+  }
+  .ambiente::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/Backgrounds-01.png") center / cover;
+    opacity: var(--ambiente-opacidade);
+  }
+  .ambiente::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(900px 500px at 70% -10%, color-mix(in srgb, #29c3dc 16%, transparent), transparent 70%),
+      linear-gradient(180deg, transparent, color-mix(in srgb, var(--background) 80%, transparent) 90%);
+  }
+
+  .hexa {
+    clip-path: var(--hexa);
+  }
+  .grad-hexa {
+    background: var(--grad-hexa);
+  }
+
+  /* botão: o Button1 das telas de entrada (contorno de 1px que preenche a partir do centro) */
+  .bt {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding-inline: 18px;
+    border: 1px solid var(--foreground);
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-jersey-25), sans-serif;
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      color 0.3s,
+      box-shadow 0.3s;
+  }
+  .bt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--foreground);
+    transform: scaleX(0);
+    transition: transform 0.5s;
+  }
+  .bt:is(:hover, :focus-visible):not(:disabled) {
+    color: var(--background);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--foreground) 28%, transparent);
+  }
+  .bt:is(:hover, :focus-visible):not(:disabled)::before {
+    transform: scaleX(1);
+  }
+  .bt:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .bt-fraco {
+    border-color: var(--linha-forte);
+    color: var(--foreground-secondary);
+  }
+  .bt-perigo {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .bt-perigo::before {
+    background: var(--danger);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding-inline: 14px;
+    border: 1px solid var(--linha-forte);
+    color: var(--foreground-secondary);
+    font-size: 17px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: 0.25s;
+  }
+  button.chip,
+  button:hover > .chip {
+    cursor: pointer;
+  }
+  button.chip:hover,
+  button:hover > .chip {
+    border-color: var(--foreground);
+    color: var(--foreground);
+  }
+  .chip[data-ativo],
+  button.chip[data-ativo] {
+    border-color: var(--accent-text);
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 14px var(--accent-soft);
+  }
+
+  /* superfície padrão das listas e caixas */
+  .painel {
+    border: 1px solid var(--linha);
+    background: var(--painel);
+  }
+
+  /* cantos em ciano, nas capas e no painel de detalhe */
+  .cantos {
+    position: relative;
+  }
+  .cantos::before,
+  .cantos::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--accent);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .cantos::before {
+    left: -1px;
+    top: -1px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .cantos::after {
+    right: -1px;
+    bottom: -1px;
+    border-left: 0;
+    border-top: 0;
+  }
+
+  .capa {
+    display: flex;
+    align-items: center;
+    min-height: 130px;
+    border: 1px solid var(--linha);
+    background: var(--capa-fundo);
+  }
+  .capa-fundo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .capa-fundo svg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 62%;
+    height: 100%;
+    -webkit-mask: linear-gradient(90deg, transparent, black 45%);
+    mask: linear-gradient(90deg, transparent, black 45%);
+  }
+  @media (max-width: 639px) {
+    .capa-fundo svg {
+      opacity: 0.28;
+    }
+  }
+  .titulo-capa {
+    font-family: var(--font-jersey-25), sans-serif;
+    font-size: clamp(36px, 5vw, 54px);
+    line-height: 0.95;
+    background: var(--capa-titulo);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .pisca {
+    animation: pisca 6s ease-in-out infinite;
+  }
+
+  /* título de seção: hexágono, nome e um fio que se apaga */
+  .sec {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec > h2 {
+    font-family: var(--font-jersey-20), sans-serif;
+    font-size: 23px;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--foreground);
+  }
+  .sec-marca {
+    width: 11px;
+    height: 13px;
+    flex: none;
+    clip-path: var(--hexa);
+    background: var(--grad-hexa);
+  }
+  .sec-fio {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--linha-forte), transparent);
+  }
+
+  /* linha de pedido de serviço: barra na cor da categoria */
+  .linha {
+    position: relative;
+    border: 1px solid var(--linha);
+    background: var(--painel);
+    transition:
+      border-color 0.25s,
+      transform 0.3s,
+      box-shadow 0.25s;
+  }
+  .linha::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: -1px;
+    bottom: -1px;
+    width: 3px;
+    background: var(--cat, var(--accent));
+    opacity: 0.6;
+  }
+  .linha:hover {
+    border-color: var(--linha-forte);
+    transform: translateX(4px);
+  }
+  .linha:hover::before {
+    opacity: 1;
+    box-shadow: 0 0 14px var(--cat, var(--accent));
+  }
+  .linha[data-selecionada] {
+    border-color: var(--accent-text);
+    box-shadow: 0 0 20px -6px var(--accent);
+  }
+
+  /* células de nível e de compatibilidade */
+  .celulas {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .celulas > i {
+    width: 12px;
+    height: 14px;
+    clip-path: var(--hexa);
+    background: var(--celula-apagada);
+  }
+  .celulas > i[data-on] {
+    background: var(--grad-hexa);
+  }
+
+  /* item de menu: célula hexagonal */
+  .favo-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--muted-foreground);
+    font-size: 16px;
+    line-height: 1;
+    transition: color 0.25s;
+  }
+  .favo-item:hover {
+    color: var(--foreground);
+  }
+  .favo-item > .fav {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 46px;
+    clip-path: var(--hexa);
+    background: var(--celula);
+    font-size: 18px;
+    transition:
+      transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+      background 0.25s;
+  }
+  .favo-item:hover > .fav {
+    transform: scale(1.09);
+  }
+  .favo-item[aria-current="page"] {
+    color: var(--accent-text);
+  }
+  .favo-item[aria-current="page"] > .fav {
+    background: var(--grad-hexa);
+    color: var(--accent-foreground);
+    transform: scale(1.1);
+  }
+  .favo-item[aria-current="page"] {
+    filter: drop-shadow(var(--glow-active));
+  }
+
+  /* campo de busca do topo: sublinhado que acende */
+  .busca {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 5px;
+    border-bottom: 1px solid var(--linha-forte);
+    color: var(--muted-foreground);
+  }
+  .busca::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: var(--glow-line);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s;
+  }
+  .busca:focus-within {
+    color: var(--accent-text);
+  }
+  .busca:focus-within::after {
+    transform: scaleX(1);
+  }
+
+  /* produtos */
+  .produto {
+    border: 1px solid var(--linha);
+    background: var(--painel);
+    transition:
+      border-color 0.25s,
+      transform 0.3s,
+      box-shadow 0.3s;
+  }
+  .produto:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-text);
+    box-shadow: 0 14px 30px -16px var(--accent);
+  }
+  .produto-selo {
+    transition: transform 0.4s;
+  }
+  .produto:hover .produto-selo {
+    transform: rotate(60deg);
+  }
+  .produto-selo > * {
+    transition: transform 0.4s;
+  }
+  .produto:hover .produto-selo > * {
+    transform: rotate(-60deg);
+  }
+
+  .barra-nota {
+    height: 6px;
+    background: var(--celula-apagada);
+  }
+  .barra-nota > span {
+    display: block;
+    height: 100%;
+    background: var(--grad-hexa);
+    transform-origin: left;
+    animation: cresce 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@keyframes pisca {
+  50% {
+    fill-opacity: 0.05;
+  }
+}
+@keyframes cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-interno] *,
+  [data-interno] *::before,
+  [data-interno] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

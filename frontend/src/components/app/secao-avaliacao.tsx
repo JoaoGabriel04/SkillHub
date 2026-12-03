@@ -54,12 +54,12 @@ const TEXTO = {
 const COMPORTAMENTAL = "Comunicação, prazo e respeito";
 
 const campoClass =
-  "mt-1 w-full border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
+  "mt-1 w-full border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="mt-5 border-t border-foreground/10 pt-4">
-      <h3 className="text-[14px] font-semibold text-foreground">{titulo}</h3>
+      <h3 className="text-[17px] text-foreground">{titulo}</h3>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -71,16 +71,16 @@ function AvaliacaoFeita({ titulo, avaliacao, tecnica }: { titulo: string; avalia
     avaliacao.notaComportamental !== null && { rotulo: COMPORTAMENTAL, nota: avaliacao.notaComportamental },
   ].filter((d): d is { rotulo: string; nota: number } => !!d);
   return (
-    <div className="font-secondary">
+    <div className="">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[12px] text-muted-foreground">{titulo}</span>
+        <span className="text-[15px] text-muted-foreground">{titulo}</span>
         <Estrelas nota={avaliacao.nota} />
       </div>
       {dimensoes.length > 0 && (
         <dl className="mt-1.5 flex flex-col gap-1">
           {dimensoes.map((d) => (
             <div key={d.rotulo} className="flex items-center justify-between gap-3">
-              <dt className="text-[12px] text-muted-foreground">{d.rotulo}</dt>
+              <dt className="text-[15px] text-muted-foreground">{d.rotulo}</dt>
               <dd>
                 <Estrelas nota={d.nota} />
               </dd>
@@ -89,7 +89,7 @@ function AvaliacaoFeita({ titulo, avaliacao, tecnica }: { titulo: string; avalia
         </dl>
       )}
       {avaliacao.comentario && (
-        <p className="mt-1.5 text-[13px] leading-relaxed whitespace-pre-line text-foreground-secondary">{avaliacao.comentario}</p>
+        <p className="mt-1.5 text-[16px] leading-relaxed whitespace-pre-line text-foreground-secondary">{avaliacao.comentario}</p>
       )}
     </div>
   );
@@ -128,29 +128,29 @@ export function SecaoAvaliacao({ origem, id, usuarioId, outro, avaliaOTalento, a
   return (
     <Secao titulo="Avaliação">
       {!avaliacoes ? (
-        <p className="text-[13px] text-muted-foreground">Carregando…</p>
+        <p className="text-[16px] text-muted-foreground">Carregando…</p>
       ) : (
         <div className="flex flex-col gap-4">
           {minha ? (
             <AvaliacaoFeita titulo="Sua avaliação" avaliacao={minha} tecnica={texto.tecnica} />
           ) : !outro ? (
-            <p className="font-secondary text-[13px] text-muted-foreground">{texto.semOutro}</p>
+            <p className=" text-[16px] text-muted-foreground">{texto.semOutro}</p>
           ) : (
             // div, não <form>: o ProfileDialog já envolve o conteúdo num <form>
-            <div className="flex flex-col gap-3 font-secondary">
-              <p className="text-[13px] text-foreground-secondary">{texto.pergunta(outro.fullName)}</p>
+            <div className="flex flex-col gap-3">
+              <p className="text-[16px] text-foreground-secondary">{texto.pergunta(outro.fullName)}</p>
               {avaliaOTalento && (
                 <div className="flex flex-col gap-1">
-                  <span className="text-[12px] text-muted-foreground">{texto.tecnica}</span>
+                  <span className="text-[15px] text-muted-foreground">{texto.tecnica}</span>
                   <SeletorEstrelas value={notaTecnica} onChange={setNotaTecnica} rotulo={`Nota técnica para ${outro.fullName}`} />
                 </div>
               )}
               <div className="flex flex-col gap-1">
-                <span className="text-[12px] text-muted-foreground">{COMPORTAMENTAL}</span>
+                <span className="text-[15px] text-muted-foreground">{COMPORTAMENTAL}</span>
                 <SeletorEstrelas value={notaComportamental} onChange={setNotaComportamental} rotulo={`Nota comportamental para ${outro.fullName}`} />
               </div>
               <label className="block">
-                <span className="text-[12px] text-muted-foreground">Comentário (opcional)</span>
+                <span className="text-[15px] text-muted-foreground">Comentário (opcional)</span>
                 <textarea
                   rows={3}
                   maxLength={500}
@@ -161,7 +161,7 @@ export function SecaoAvaliacao({ origem, id, usuarioId, outro, avaliaOTalento, a
                 />
               </label>
               {erro && (
-                <p role="alert" className="text-[12px] text-danger">
+                <p role="alert" className="text-[15px] text-danger">
                   {erro}
                 </p>
               )}

@@ -23,10 +23,10 @@ import type { ProdutoDetalhe, ProdutoResumo } from "@/types/produto";
 type Props = { produto: ProdutoResumo; open: boolean; onOpenChange: (open: boolean) => void; onEditar?: () => void };
 
 // base sem cor: o cn do projeto (pacote "cn") só junta classes, não resolve conflito de cor
-const botaoBase = "rounded-[6px] px-3 py-2 text-[13px] transition-colors hover:bg-foreground/10 disabled:opacity-50";
-const botaoSecundario = cn(botaoBase, "text-foreground-secondary hover:text-foreground");
+const botaoBase = "bt";
+const botaoSecundario = cn(botaoBase, "bt-fraco");
 const botaoIcone =
-  "flex size-8 items-center justify-center rounded-[6px] text-foreground-secondary transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent";
+  "flex size-8 items-center justify-center text-foreground-secondary transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent";
 
 const creditos = (n: number) => `${n} ${n === 1 ? "crédito" : "créditos"}`;
 const estoque = (n: number) => (n === 0 ? "Esgotado" : n === 1 ? "1 disponível" : `${n} disponíveis`);
@@ -34,8 +34,8 @@ const estoque = (n: number) => (n === 0 ? "Esgotado" : n === 1 ? "1 disponível"
 function Info({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] text-muted-foreground">{rotulo}</dt>
-      <dd className="mt-0.5 text-[14px] text-foreground">{children}</dd>
+      <dt className="text-[14px] text-muted-foreground">{rotulo}</dt>
+      <dd className="mt-0.5 text-[17px] text-foreground">{children}</dd>
     </div>
   );
 }
@@ -46,7 +46,7 @@ function Fotos({ produto }: { produto: ProdutoDetalhe }) {
   const foto = produto.imagens[atual] ?? produto.imagens[0];
   return (
     <div>
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-surface-2">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-2">
         {/* a foto é a maior imagem com o diálogo aberto (LCP): sem lazy */}
         {foto && <Image src={foto.url} alt={produto.nome} fill loading="eager" sizes="372px" className="object-cover" />}
       </div>
@@ -60,7 +60,7 @@ function Fotos({ produto }: { produto: ProdutoDetalhe }) {
               aria-pressed={i === atual}
               onClick={() => setAtual(i)}
               className={cn(
-                "relative size-[52px] overflow-hidden rounded-[6px] border-2 bg-surface-2 transition-opacity",
+                "relative size-[52px] overflow-hidden border-2 bg-surface-2 transition-opacity",
                 i === atual ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"
               )}
             >
@@ -74,9 +74,9 @@ function Fotos({ produto }: { produto: ProdutoDetalhe }) {
 }
 
 function Reputacao({ reputacao }: { reputacao: ProdutoDetalhe["vendedorReputacao"] }) {
-  if (reputacao.media === null) return <span className="text-[12px] text-muted-foreground">Sem avaliações</span>;
+  if (reputacao.media === null) return <span className="text-[15px] text-muted-foreground">Sem avaliações</span>;
   return (
-    <span className="flex items-center gap-1 text-[12px] text-foreground-secondary">
+    <span className="flex items-center gap-1 text-[15px] text-foreground-secondary">
       <FontAwesomeIcon icon={faStar} aria-hidden className="text-accent-text" />
       <span>
         {reputacao.media.toLocaleString("pt-BR")} ({reputacao.total} {reputacao.total === 1 ? "avaliação" : "avaliações"})
@@ -155,7 +155,7 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
       <ProfileDialog open={open && !comprando} onOpenChange={(o) => !ocupado && onOpenChange(o)} title={resumo.nome} description={descricao} error={erro}>
         {error ? (
           <div role="alert" className="flex flex-col items-center gap-3 py-4 text-center">
-            <p className="font-secondary text-[13px] text-muted-foreground">
+            <p className=" text-[16px] text-muted-foreground">
               {getApiErrorMessage(error, "Não foi possível carregar o produto.") === "Produto não encontrado"
                 ? "Este produto não está mais disponível."
                 : "Não foi possível carregar o produto."}
@@ -166,9 +166,9 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
           </div>
         ) : !produto ? (
           <div aria-busy className="flex animate-pulse flex-col gap-3">
-            <span className="aspect-[4/3] w-full rounded-[10px] bg-foreground/10" />
-            <span className="h-4 w-1/2 rounded bg-foreground/10" />
-            <span className="h-3 w-full rounded bg-foreground/10" />
+            <span className="aspect-[4/3] w-full bg-foreground/10" />
+            <span className="h-4 w-1/2 bg-foreground/10" />
+            <span className="h-3 w-full bg-foreground/10" />
           </div>
         ) : (
           <>
@@ -176,30 +176,30 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
             <div className="mt-4 flex items-center gap-2.5">
               <Avatar nome={produto.vendedor.fullName} src={produto.vendedor.urlPhoto} size={32} />
               <div className="min-w-0">
-                <p className="truncate text-[14px] text-foreground">{ehDono ? "Você" : produto.vendedor.fullName}</p>
+                <p className="truncate text-[17px] text-foreground">{ehDono ? "Você" : produto.vendedor.fullName}</p>
                 <Reputacao reputacao={produto.vendedorReputacao} />
               </div>
             </div>
-            <p className="mt-4 font-secondary text-[14px] leading-relaxed whitespace-pre-line text-foreground-secondary">{produto.descricao}</p>
-            <dl className="mt-4 grid grid-cols-2 gap-3 font-secondary">
+            <p className="mt-4 text-[17px] leading-relaxed whitespace-pre-line text-foreground-secondary">{produto.descricao}</p>
+            <dl className="mt-4 grid grid-cols-2 gap-3">
               <Info rotulo="Preço">{creditos(produto.preco)}</Info>
               <Info rotulo="Estoque">{estoque(produto.estoque)}</Info>
             </dl>
 
             {/* quem compra */}
             {!ehDono && (
-              <div className="mt-5 border-t border-foreground/10 pt-4 font-secondary">
+              <div className="mt-5 border-t border-foreground/10 pt-4">
                 {produto.estoque === 0 ? (
-                  <p className="mb-4 text-[13px] text-muted-foreground">Esgotado: não dá para comprar agora.</p>
+                  <p className="mb-4 text-[16px] text-muted-foreground">Esgotado: não dá para comprar agora.</p>
                 ) : (
                   <div className="mb-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-muted-foreground">Quantidade</span>
+                      <span className="text-[15px] text-muted-foreground">Quantidade</span>
                       <div className="flex items-center gap-1" role="group" aria-label="Quantidade">
                         <button type="button" aria-label="Diminuir" disabled={quantidade <= 1} onClick={() => setQuantidade(quantidade - 1)} className={botaoIcone}>
                           <Minus size={15} aria-hidden />
                         </button>
-                        <span className="w-7 text-center text-[14px] text-foreground tabular-nums">{quantidade}</span>
+                        <span className="w-7 text-center text-[17px] text-foreground tabular-nums">{quantidade}</span>
                         <button
                           type="button"
                           aria-label="Aumentar"
@@ -215,7 +215,7 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
                       <button
                         type="button"
                         onClick={() => adicionar(produto)}
-                        className="h-9 rounded-[6px] border border-accent/60 text-[13px] font-semibold text-accent-text transition-colors hover:bg-accent/10"
+                        className="bt bt-fraco"
                       >
                         Adicionar ao carrinho
                       </button>
@@ -228,13 +228,13 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
                 {produto.contatoDisponivel ? (
                   <>
                     <CtaButton onClick={falarComVendedor} disabled={!!ocupado} className="flex h-9 w-full items-center justify-center gap-2">
-                      {carregando("contato") || <FontAwesomeIcon icon={faWhatsapp} className="text-[15px]" />}
+                      {carregando("contato") || <FontAwesomeIcon icon={faWhatsapp} className="text-[18px]" />}
                       Falar com o vendedor
                     </CtaButton>
-                    <p className="mt-2 text-center text-[12px] text-muted-foreground">O WhatsApp abre numa nova aba, com o número do vendedor.</p>
+                    <p className="mt-2 text-center text-[15px] text-muted-foreground">O WhatsApp abre numa nova aba, com o número do vendedor.</p>
                   </>
                 ) : (
-                  <p className="text-[13px] text-muted-foreground">O vendedor não disponibilizou contato.</p>
+                  <p className="text-[16px] text-muted-foreground">O vendedor não disponibilizou contato.</p>
                 )}
               </div>
             )}
@@ -244,7 +244,7 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
               <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-foreground/10 pt-4">
                 {confirmandoRemover ? (
                   <>
-                    <span className="mr-auto text-[13px] text-foreground-secondary">Remover este produto?</span>
+                    <span className="mr-auto text-[16px] text-foreground-secondary">Remover este produto?</span>
                     <button type="button" onClick={() => setConfirmandoRemover(false)} disabled={!!ocupado} className={botaoSecundario}>
                       Voltar
                     </button>
@@ -254,7 +254,7 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
                         if (await executar("remover", () => removerProduto(produto.id), "Produto removido")) onOpenChange(false);
                       }}
                       disabled={!!ocupado}
-                      className="flex items-center gap-1.5 rounded-[6px] bg-danger-fill px-3 py-2 text-[13px] font-semibold text-danger-fill-foreground transition-[filter] hover:brightness-110 disabled:opacity-50"
+                      className="bt bt-perigo"
                     >
                       {carregando("remover")}
                       Sim, remover
@@ -280,7 +280,7 @@ export function ProdutoDetalheDialog({ produto: resumo, open, onOpenChange, onEd
                       {carregando("status")}
                       {produto.status === "Ativo" ? "Pausar" : "Ativar"}
                     </button>
-                    <button type="button" onClick={() => setConfirmandoRemover(true)} disabled={!!ocupado} className={cn(botaoBase, "text-danger")}>
+                    <button type="button" onClick={() => setConfirmandoRemover(true)} disabled={!!ocupado} className={cn(botaoBase, "bt-perigo")}>
                       Remover
                     </button>
                   </>

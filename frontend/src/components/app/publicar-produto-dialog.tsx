@@ -21,12 +21,12 @@ type Props = { open: boolean; onOpenChange: (open: boolean) => void; produto?: P
 type Foto = { chave: string; url: string } & ({ id: string } | { arquivo: File });
 
 const campoClass =
-  "mt-1 w-full border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
+  "mt-1 w-full border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground";
 const botaoFoto =
-  "flex size-5 items-center justify-center rounded-full bg-background/80 text-[10px] text-foreground transition-colors hover:bg-background disabled:opacity-40";
+  "flex size-5 items-center justify-center bg-background/80 text-[14px] text-foreground transition-colors hover:bg-background disabled:opacity-40";
 
 function Erro({ children }: { children?: string }) {
-  return children ? <p className="mt-1 text-[12px] text-danger">{children}</p> : null;
+  return children ? <p className="mt-1 text-[15px] text-danger">{children}</p> : null;
 }
 
 // Liga e desliga, com o trilho e a bolha do switch de tema da sidebar (sem as animações dele)
@@ -39,12 +39,12 @@ function Interruptor({ ligado, onChange, rotulo, disabled }: { ligado: boolean; 
       aria-label={rotulo}
       disabled={disabled}
       onClick={() => onChange(!ligado)}
-      className="relative h-[26px] w-[48px] shrink-0 rounded-full border border-glass-border bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+      className="relative h-[26px] w-[48px] shrink-0 border border-glass-border bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
     >
       <span
         aria-hidden
         className={cn(
-          "absolute top-[2px] left-[2px] size-5 rounded-full transition-transform motion-reduce:transition-none",
+          "absolute top-[2px] left-[2px] size-5 transition-transform motion-reduce:transition-none",
           ligado ? "translate-x-[22px] bg-accent shadow-(--glow-coin)" : "bg-foreground/30"
         )}
       />
@@ -157,12 +157,12 @@ export function PublicarProdutoDialog({ open, onOpenChange, produto }: Props) {
           <Erro>{erros.nome}</Erro>
         </div>
         <label className="block">
-          <span className="text-[12px] text-muted-foreground">Descrição</span>
+          <span className="text-[15px] text-muted-foreground">Descrição</span>
           <textarea rows={3} maxLength={1000} placeholder="Material, tamanho, como é entregue" className={`${campoClass} resize-none`} {...campo("descricao")} />
           <Erro>{erros.descricao}</Erro>
         </label>
         <label className="block">
-          <span className="text-[12px] text-muted-foreground">Categoria</span>
+          <span className="text-[15px] text-muted-foreground">Categoria</span>
           <select className={`${campoClass} cursor-pointer`} {...campo("categoria")}>
             <option value="" disabled className="bg-background">
               Escolha
@@ -185,25 +185,25 @@ export function PublicarProdutoDialog({ open, onOpenChange, produto }: Props) {
             <Erro>{erros.estoque}</Erro>
           </div>
         </div>
-        <label className="flex cursor-pointer items-center gap-3 text-[14px] text-foreground">
+        <label className="flex cursor-pointer items-center gap-3 text-[17px] text-foreground">
           <input type="checkbox" checked={digital} onChange={(e) => setDigital(e.target.checked)} className="size-4 accent-accent" />
           Produto digital (sem envio físico)
         </label>
         <div>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[14px] text-foreground">Receber contato pelo WhatsApp</span>
+            <span className="text-[17px] text-foreground">Receber contato pelo WhatsApp</span>
             <Interruptor ligado={whatsappAtivo} onChange={setWhatsappAtivo} rotulo="Receber contato pelo WhatsApp" disabled={!temTelefone} />
           </div>
-          {!temTelefone && <p className="mt-1 text-[12px] text-muted-foreground">Adicione um telefone no seu perfil para receber contatos.</p>}
+          {!temTelefone && <p className="mt-1 text-[15px] text-muted-foreground">Adicione um telefone no seu perfil para receber contatos.</p>}
         </div>
         <div>
-          <span className="text-[12px] text-muted-foreground">Fotos (1 a 4; a primeira é a capa)</span>
+          <span className="text-[15px] text-muted-foreground">Fotos (1 a 4; a primeira é a capa)</span>
           <ul className="mt-2 flex flex-wrap gap-2">
             {fotos.map((foto, i) => (
-              <li key={foto.chave} className="relative size-[72px] overflow-hidden rounded-[6px] bg-surface-2">
+              <li key={foto.chave} className="relative size-[72px] overflow-hidden bg-surface-2">
                 {/* prévia local (blob:) não passa pelo otimizador do Next */}
                 <Image src={foto.url} alt={`Foto ${i + 1}`} fill sizes="72px" unoptimized={"arquivo" in foto} className="object-cover" />
-                {i === 0 && <span className="absolute inset-x-0 bottom-0 bg-background/80 text-center text-[10px] text-foreground">Capa</span>}
+                {i === 0 && <span className="absolute inset-x-0 bottom-0 bg-background/80 text-center text-[14px] text-foreground">Capa</span>}
                 <div className="absolute inset-x-1 top-1 flex justify-between">
                   <span className="flex gap-0.5">
                     <button type="button" aria-label={`Mover a foto ${i + 1} para a esquerda`} disabled={i === 0} onClick={() => moverFoto(i, -1)} className={botaoFoto}>
@@ -230,9 +230,9 @@ export function PublicarProdutoDialog({ open, onOpenChange, produto }: Props) {
                 <button
                   type="button"
                   onClick={() => arquivoRef.current?.click()}
-                  className="flex size-[72px] flex-col items-center justify-center gap-1 rounded-[6px] border border-dashed border-field text-[11px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                  className="flex size-[72px] flex-col items-center justify-center gap-1 border border-dashed border-field text-[14px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                 >
-                  <FontAwesomeIcon icon={faPlus} className="text-[14px]" />
+                  <FontAwesomeIcon icon={faPlus} className="text-[17px]" />
                   Adicionar
                 </button>
               </li>

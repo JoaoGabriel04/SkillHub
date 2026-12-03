@@ -70,7 +70,7 @@ const alertText = async () => (await page.locator("[role=alert]:not(#__next-rout
 // A engrenagem do header leva a /configuracoes: lá ficam Sair e, em Privacidade e Segurança, o e-mail da conta e o Excluir conta
 const openConfig = async () => { await page.getByRole("link", { name: "Configurações" }).click(); await page.waitForURL("**/configuracoes"); };
 const openPrivacidade = async () => { await openConfig(); await page.getByRole("button", { name: /Privacidade e Segurança/ }).click(); };
-const loggedAs = async (email) => { await page.getByRole("heading", { name: "SkillHub" }).waitFor({ timeout: 8000 }).catch(() => {}); await openPrivacidade(); const ok = await page.getByText(email).isVisible().catch(() => false); await page.keyboard.press("Escape"); return ok; };
+const loggedAs = async (email) => { await page.getByRole("heading", { name: /^Olá,/ }).waitFor({ timeout: 8000 }).catch(() => {}); await openPrivacidade(); const ok = await page.getByText(email).isVisible().catch(() => false); await page.keyboard.press("Escape"); return ok; };
 const sair = async () => { await openConfig(); await page.getByRole("button", { name: /^Sair/ }).click(); };
 const errTexts = async () => (await page.locator("p.text-danger").allTextContents());
 // Entrar com erro esperado: a mensagem entra "decodificando" (ScrambleText). O React escreve o texto final e, no quadro
@@ -379,12 +379,12 @@ await pc.getByRole("dialog").locator("input").focus(); // o aviso do GSAP sai na
 ok("console sem avisos em /login, /cadastro, na casca e no diálogo de exclusão", avisosConsole.length === 0, avisosConsole.join(" | "));
 await ctxConsole.close();
 
-// 15b. Desktop (lg+): a sidebar substitui o menu inferior e o header; navega, marca o item ativo e sai por ela
+// 15b. Desktop (lg+): o trilho substitui o menu inferior; o topo (busca, créditos) fica; navega, marca o item ativo e sai pelo trilho
 await page.setViewportSize({ width: 1280, height: 800 });
-await page.goto(B + "/inicio"); await page.getByRole("heading", { name: "SkillHub" }).waitFor();
+await page.goto(B + "/inicio"); await page.getByRole("heading", { name: /^Olá,/ }).waitFor();
 const sidebar = page.getByRole("complementary", { name: "Barra lateral" });
-ok("desktop: sidebar visível, menu inferior e header ocultos",
-  (await sidebar.isVisible()) && (await page.locator("nav.fixed").isHidden()) && (await page.locator("header").isHidden()));
+ok("desktop: trilho e topo visíveis, menu inferior oculto",
+  (await sidebar.isVisible()) && (await page.locator("nav.fixed").isHidden()) && (await page.locator("header").isVisible()));
 const semRolagemLateral = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 for (const [label, rota] of [["Serviços", "/servicos"], ["Produtos", "/produtos"], ["Comunidade", "/comunidade"], ["Perfil", "/perfil"], ["Início", "/inicio"], ["Configurações", "/configuracoes"]]) {
   const link = sidebar.getByRole("link", { name: label, exact: true });
@@ -392,7 +392,7 @@ for (const [label, rota] of [["Serviços", "/servicos"], ["Produtos", "/produtos
   ok(`desktop: sidebar leva a ${rota} e marca ${label}`, (await link.getAttribute("aria-current")) === "page" && (await sidebar.locator("[aria-current=page]").count()) === 1);
   ok(`desktop: ${rota} sem rolagem horizontal`, await semRolagemLateral());
 }
-ok("desktop: créditos da sidebar vêm do usuário", (await sidebar.getByText("Seus créditos").isVisible()) && (await sidebar.getByText("0,00").first().isVisible()));
+ok("desktop: créditos do topo vêm do usuário", await page.getByRole("button", { name: "Créditos: 0,00" }).isVisible());
 
 // 15c. Tema (Fase 16.4): Aparência em Configurações, atalho da sidebar, persistência, "Sistema" e sem piscada
 const temaHtml = () => page.evaluate(() => (document.documentElement.classList.contains("dark") ? "escuro" : "claro"));
@@ -411,7 +411,7 @@ ok("tema: toasts seguem o tema", (await page.locator("[data-sonner-toaster]").ge
 await page.reload(); await aparencia.waitFor();
 ok("tema: escolha sobrevive a recarregar", (await temaHtml()) === "claro" && (await marcada()) === "Claro");
 const abaTema = await ctx.newPage(); await abaTema.addInitScript(PRIMEIRO_QUADRO);
-await abaTema.goto(B + "/inicio"); await abaTema.getByRole("heading", { name: "SkillHub" }).waitFor();
+await abaTema.goto(B + "/inicio"); await abaTema.getByRole("heading", { name: /^Olá,/ }).waitFor();
 ok("tema: sem piscada (aba nova já pinta o primeiro quadro no claro)", (await abaTema.evaluate(() => window.__temaPrimeiroQuadro)) === "claro");
 await abaTema.close();
 await aparencia.getByRole("radio", { name: "Claro" }).focus(); await page.keyboard.press("ArrowRight");
@@ -458,15 +458,13 @@ psql(`insert into "User" (id, email, "fullName", perfil, "profileComplete", cida
 psql(`insert into "Postagem" (id, tipo, titulo, conteudo, tags, "dataEvento", "autorId", "updatedAt") select gen_random_uuid(), 'EVENTO', 'Feira E2E', 'Evento do teste do Início', '{}', now() + interval '10 days', id, now() from "User" where email = 'e2e.inicio1@example.com'`);
 }
 await page.setViewportSize({ width: 1440, height: 900 });
-await page.goto(B + "/inicio"); await page.getByRole("heading", { name: "SkillHub" }).waitFor(); await page.waitForTimeout(800);
+await page.goto(B + "/inicio"); await page.getByRole("heading", { name: /^Olá,/ }).waitFor(); await page.waitForTimeout(800);
 const visiveis = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).length, sel);
-ok("início desktop: cabe em 1440×900 sem rolar", await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
 ok("início desktop: sem rolagem horizontal", await semRolagemLateral());
-ok("início desktop: 6 colaboradores, 2 serviços e 2 produtos",
-  (await page.locator("main ul [role=img]").evaluateAll((els) => els.filter((e) => e.getClientRects().length).length)) === 6 &&
-  (await visiveis('[aria-label="Serviços"] > *')) === 2 && (await visiveis('[aria-label="Produtos"] > *')) === 2);
-ok("início desktop: eventos seguem em carrossel com dots", (await page.getByRole("button", { name: /Ir para o item/ }).count()) >= 2 &&
-  (await page.getByRole("button", { name: /Ir para o item/ }).count()) === (await page.getByRole("region", { name: "Eventos" }).locator("article").count()));
+ok("início desktop: até 7 colaboradores, até 3 pedidos e até 3 produtos",
+  (await visiveis('[aria-label="Colaboradores recentes"] ul > li')) >= 6 && (await visiveis('[aria-label="Colaboradores recentes"] ul > li')) <= 7 &&
+  (await visiveis('[aria-label="Serviços"] ul > li')) <= 3 && (await visiveis('[aria-label="Produtos"] h2 ~ *')) <= 3);
+ok("início desktop: o evento publicado aparece em Próximo evento", (await page.getByRole("region", { name: "Eventos" }).getByText("Feira E2E").count()) === 1);
 await page.getByRole("searchbox", { name: "Buscar no SkillHub" }).fill("design"); await page.keyboard.press("Enter");
 ok("início desktop: busca global avisa 'em breve'", ((await page.locator("[data-sonner-toast]").first().textContent({ timeout: 3000 }).catch(() => "")) ?? "").includes("A busca global"));
 await page.setViewportSize({ width: 1280, height: 800 });
@@ -567,7 +565,7 @@ const seus = page.getByRole("region", { name: "Seus pedidos" });
 await seus.waitFor({ timeout: 8000 }).catch(() => {});
 ok("serviços (tela): publicado aparece em Seus pedidos", (await seus.getByText("Pedido pela tela E2E").count()) === 1);
 ok("serviços (tela): e para outro usuário na busca", (await chamar("GET", `/servicos?limit=50&q=${encodeURIComponent("pela tela E2E")}`, outro)).corpo.servicos.length === 1);
-await page.goto(B + "/inicio"); await page.getByRole("heading", { name: "SkillHub" }).waitFor();
+await page.goto(B + "/inicio"); await page.getByRole("heading", { name: /^Olá,/ }).waitFor();
 const secaoServicos = page.getByRole("region", { name: "Serviços" });
 await secaoServicos.locator("h3").first().waitFor({ timeout: 8000 }).catch(() => {});
 ok("serviços (tela): Início mostra pedidos do banco", (await secaoServicos.getByText("Servicos autor E2E").count()) > 0);
@@ -671,7 +669,7 @@ const tokenColabTela = await contaPerfil("tela", "900.000.001-06", "colaborador"
 await ctxColab.request.post(`${API}/api/auth/login`, { data: { email: "e2e.candidaturas.tela@example.com", password: "senha123" } });
 const pageColab = await ctxColab.newPage(); pageColab.on("pageerror", (e) => pageErrors.push(e.message));
 await pageColab.goto(B + "/servicos"); await pageColab.getByRole("heading", { name: "Serviços", level: 1 }).waitFor();
-const cardTela = pageColab.getByRole("region", { name: "Educação" }).locator("div", { has: pageColab.getByText("Pedido pela tela E2E", { exact: true }) }).last();
+const cardTela = pageColab.getByRole("region", { name: "Pedidos abertos" }).getByRole("listitem").filter({ hasText: "Pedido pela tela E2E" }).first();
 await cardTela.getByRole("button", { name: "Saiba Mais" }).first().click();
 const detalheColab = pageColab.getByRole("dialog", { name: "Pedido pela tela E2E" });
 await detalheColab.getByRole("button", { name: "Candidatar-se" }).click();
@@ -681,7 +679,7 @@ await detalheColab.getByText("Candidatura").filter({ hasText: "pendente" }).wait
 ok("candidaturas (tela): o colaborador se candidata pelo detalhe", await detalheColab.getByText("pendente").isVisible());
 await ctxColab.close();
 await page.goto(B + "/servicos"); await page.getByRole("region", { name: "Seus pedidos" }).waitFor();
-const cardMeu = page.getByRole("region", { name: "Seus pedidos" }).locator("div", { has: page.getByText("Pedido pela tela E2E", { exact: true }) }).last();
+const cardMeu = page.getByRole("region", { name: "Seus pedidos" }).getByRole("listitem").filter({ hasText: "Pedido pela tela E2E" }).first();
 await cardMeu.getByText("1 candidatura").waitFor({ timeout: 8000 }).catch(() => {});
 ok("candidaturas (tela): o card de Seus pedidos mostra a contagem", await cardMeu.getByText("1 candidatura").isVisible());
 await cardMeu.getByRole("button", { name: "Saiba Mais" }).first().click();
@@ -830,7 +828,7 @@ ok("créditos: extrato paginado, mais recentes primeiro", ext1.corpo.transacoes.
 ok("créditos: extrato só do próprio usuário e sem dados pessoais", (await chamar("GET", "/creditos/extrato?limit=50", colabC.token)).corpo.transacoes.every((t) => t.tipo === "Recebimento") &&
   semDadosPessoais(ext1.corpo));
 // tela: o Cliente aceitou pela tela na 15f (reserva de 80 dos 500): o chip já mostra o saldo novo e o extrato abre
-await page.goto(B + "/inicio"); await page.getByRole("heading", { name: "SkillHub" }).waitFor();
+await page.goto(B + "/inicio"); await page.getByRole("heading", { name: /^Olá,/ }).waitFor();
 const chip = page.getByRole("button", { name: /^Créditos: / });
 ok("créditos (tela): o chip mostra o saldo depois de aceitar", (await chip.getAttribute("aria-label")) === "Créditos: 420,00", await chip.getAttribute("aria-label"));
 await chip.click(); await page.getByRole("button", { name: "Ver extrato" }).click();
@@ -984,7 +982,7 @@ const ctxRemovido = await browser.newContext({ viewport: { width: 440, height: 9
 await ctxRemovido.request.post(`${API}/api/auth/login`, { data: { email: autorV.email, password: "senha123" } });
 const pageRemovido = await ctxRemovido.newPage(); pageRemovido.on("pageerror", (e) => pageErrors.push(e.message));
 await pageRemovido.goto(B + "/servicos"); await pageRemovido.getByRole("region", { name: "Seus pedidos" }).waitFor();
-const cardRemovido = pageRemovido.getByRole("region", { name: "Seus pedidos" }).locator("div", { has: pageRemovido.getByText("Avaliações: colaborador que sai", { exact: true }) }).last();
+const cardRemovido = pageRemovido.getByRole("region", { name: "Seus pedidos" }).getByRole("listitem").filter({ hasText: "Avaliações: colaborador que sai" }).first();
 await cardRemovido.getByRole("button", { name: "Saiba Mais" }).first().click();
 const detalheRemovido = pageRemovido.getByRole("dialog", { name: "Avaliações: colaborador que sai" });
 await detalheRemovido.getByText("Avaliação de Usuário removido").waitFor({ timeout: 8000 }).catch(() => {});
@@ -994,7 +992,7 @@ await ctxRemovido.close();
 
 // tela: o Cliente conclui pela tela o pedido aceito na 15f e avalia com 4 estrelas
 await page.goto(B + "/servicos"); await page.getByRole("region", { name: "Seus pedidos" }).waitFor();
-const cardAval = page.getByRole("region", { name: "Seus pedidos" }).locator("div", { has: page.getByText("Pedido pela tela E2E", { exact: true }) }).last();
+const cardAval = page.getByRole("region", { name: "Seus pedidos" }).getByRole("listitem").filter({ hasText: "Pedido pela tela E2E" }).first();
 await cardAval.getByRole("button", { name: "Saiba Mais" }).first().click();
 const detalheAval = page.getByRole("dialog", { name: "Pedido pela tela E2E" });
 await detalheAval.getByRole("button", { name: "Marcar como concluído" }).click();
@@ -1020,7 +1018,7 @@ const ctxAval = await browser.newContext({ viewport: { width: 440, height: 956 }
 await ctxAval.request.post(`${API}/api/auth/login`, { data: { email: "e2e.candidaturas.tela@example.com", password: "senha123" } });
 const pageAval = await ctxAval.newPage(); pageAval.on("pageerror", (e) => pageErrors.push(e.message));
 await pageAval.goto(B + "/servicos"); await pageAval.getByRole("region", { name: "Suas candidaturas" }).waitFor();
-const cardColabAval = pageAval.getByRole("region", { name: "Suas candidaturas" }).locator("div", { has: pageAval.getByText("Pedido pela tela E2E", { exact: true }) }).last();
+const cardColabAval = pageAval.getByRole("region", { name: "Suas candidaturas" }).getByRole("listitem").filter({ hasText: "Pedido pela tela E2E" }).first();
 ok("avaliações (tela): o card do colaborador mostra Não avaliado", await cardColabAval.getByText("Não avaliado", { exact: true }).isVisible());
 await cardColabAval.getByRole("button", { name: "Saiba Mais" }).first().click();
 const detalheColabAval = pageAval.getByRole("dialog", { name: "Pedido pela tela E2E" });
@@ -1369,10 +1367,10 @@ await pOutro.getByRole("searchbox", { name: "Buscar produtos" }).fill("zzzz nada
 await pOutro.getByText("Nenhum produto encontrado.").waitFor({ timeout: 8000 }).catch(() => {});
 ok("produtos (tela): busca sem resultado mostra o vazio", await pOutro.getByText("Nenhum produto encontrado.").isVisible());
 // Início: produtos da API em créditos; o clique abre o detalhe
-await pOutro.goto(B + "/inicio"); await pOutro.getByRole("heading", { name: "SkillHub" }).waitFor();
+await pOutro.goto(B + "/inicio"); await pOutro.getByRole("heading", { name: /^Olá,/ }).waitFor();
 const relevantes = pOutro.getByRole("region", { name: "Produtos" });
 await relevantes.getByText(/créditos$/).first().waitFor({ timeout: 10000 }).catch(() => {});
-const primeiroNome = await relevantes.locator("h3").first().textContent();
+const primeiroNome = await relevantes.locator("[data-nome]").first().textContent();
 await relevantes.getByRole("button").first().click();
 await pOutro.getByRole("dialog", { name: primeiroNome ?? "" }).waitFor({ timeout: 8000 }).catch(() => {});
 ok("produtos (tela): o Início mostra os produtos em créditos e abre o detalhe", await pOutro.getByRole("dialog", { name: primeiroNome ?? "" }).isVisible(),
@@ -2226,7 +2224,7 @@ ok("recomendações (tela): a linha Para você aparece e \"Não é para mim\" re
   sql(`select count(*) from "Recomendacao" where "userId" = '${idR2}' and "descartadaEm" is not null`) === "1", `${antesTela}`);
 await ctxRec.close();
 const { c: ctxRecC, p: pRecC } = await contextoPed("e2e.candidaturas.reccliente@example.com");
-await pRecC.goto(B + "/inicio"); await pRecC.getByRole("heading", { name: "SkillHub" }).waitFor({ timeout: 15000 }); await pRecC.waitForTimeout(1500);
+await pRecC.goto(B + "/inicio"); await pRecC.getByRole("heading", { name: /^Olá,/ }).waitFor({ timeout: 15000 }); await pRecC.waitForTimeout(1500);
 ok("recomendações (tela): o Cliente não vê a linha Para você", (await pRecC.getByRole("region", { name: "Para você" }).count()) === 0);
 await ctxRecC.close();
 // histórico: o pedido apagado fica sem id; a conta excluída leva as linhas
@@ -2338,10 +2336,8 @@ ok("v1 (métricas): os dois lados, as duas precisões e a latência, sem dado pe
 const outro = await chamar("POST", "/servicos", cliente, { titulo: "V1: tela do cliente", descricao: "Pedido do teste da tela", categoria: "Tecnologia", remuneracao: null, prazo: null, habilidades: [{ habilidadeId: js.id }] });
 const { c: ctxV, p: pV } = await contextoPed("e2e.candidaturas.v1cliente@example.com");
 await pV.goto(B + "/servicos");
-const cartao = pV.locator("div")
-  .filter({ has: pV.getByRole("heading", { name: "V1: tela do cliente" }) })
-  .filter({ has: pV.getByRole("button", { name: "Saiba Mais" }) }).last();
-await cartao.getByRole("button", { name: "Saiba Mais" }).click({ timeout: 15000 }).catch(() => {});
+const cartao = pV.getByRole("listitem").filter({ has: pV.getByRole("heading", { name: "V1: tela do cliente" }) }).first();
+await cartao.getByRole("button", { name: "Saiba Mais" }).first().click({ timeout: 15000 }).catch(() => {});
 await pV.getByRole("button", { name: "Ver talentos que podem atender" }).click({ timeout: 10000 }).catch(() => {});
 const convidar = pV.getByRole("button", { name: "Convidar" }).first();
 await convidar.click({ timeout: 10000 }).catch(() => {});

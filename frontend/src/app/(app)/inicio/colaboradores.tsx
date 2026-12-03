@@ -3,6 +3,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Avatar } from "@/components/app/avatar";
+import { SectionHeader } from "@/components/app/section-header";
 import { ProfileDialog } from "@/components/app/perfil/profile-dialog";
 import { TransitionLink } from "@/components/motion/page-transition";
 import { formatMedia } from "@/lib/avaliacoes";
@@ -28,13 +29,13 @@ function ResumoDialog({ pessoa, onFechar }: { pessoa: Colaborador; onFechar: () 
     >
       <div className="flex items-center gap-3">
         <Avatar nome={pessoa.fullName} src={pessoa.urlPhoto} size={48} />
-        {pessoa.avaliacoes < 3 && <span className="text-[12px] text-accent-text">Novo talento</span>}
+        {pessoa.avaliacoes < 3 && <span className="text-[15px] text-accent-text">Novo talento</span>}
       </div>
-      {pessoa.qualidades.length > 0 && <p className="mt-3 font-secondary text-[13px] text-foreground-secondary">{pessoa.qualidades.join(", ")}</p>}
+      {pessoa.qualidades.length > 0 && <p className="mt-3 text-[16px] text-foreground-secondary">{pessoa.qualidades.join(", ")}</p>}
       <dl className="mt-4 grid grid-cols-3 text-center">
         {numeros.map((n) => (
           <div key={n.rotulo} className="flex flex-col-reverse">
-            <dt className="text-[11px] text-muted-foreground">{n.rotulo}</dt>
+            <dt className="text-[14px] text-muted-foreground">{n.rotulo}</dt>
             <dd className="text-[16px] text-foreground">{n.valor}</dd>
           </div>
         ))}
@@ -49,25 +50,24 @@ export function Colaboradores() {
   const [aberto, setAberto] = useState<Colaborador | null>(null);
 
   return (
-    <section className="mt-[12px] sm:mt-10 xl:col-start-1 xl:mt-0">
-      <h2 className="text-[15px] text-foreground-secondary sm:text-[18px] lg:text-[20px]">Colaboradores Recentes</h2>
-      <ul className="mt-[25px] flex min-h-[60px] items-center justify-between sm:min-h-[72px] sm:justify-start sm:gap-8 xl:gap-6">
-        {data?.slice(0, 6).map((pessoa, i) => (
-          // 4 avatares; 6 a partir de 1400px (designs/New Início - Desktop.png, 1440px). Entre 1280 e 1399px
-          // a coluna esquerda das 2 colunas tem ~530px: 6 avatares (552px) empurrariam o "Ver mais..." para fora
-          <li key={pessoa.id} className={cn(i >= 4 && "hidden min-[1400px]:block")}>
-            <button type="button" onClick={() => setAberto(pessoa)} aria-label={`Ver ${pessoa.fullName}`} className="rounded-full">
-              <Avatar nome={pessoa.fullName} src={pessoa.urlPhoto} size={60} className="sm:size-[72px]!" />
+    <section aria-label="Colaboradores recentes">
+      <SectionHeader title="Colaboradores recentes" />
+      {/* duas fileiras encaixadas, como as células do logo */}
+      <ul className="mx-auto mt-4 flex max-w-[300px] flex-wrap justify-center gap-x-2">
+        {data?.slice(0, 7).map((pessoa, i) => (
+          <li key={pessoa.id} className={cn("transition-transform duration-300 hover:z-10 hover:scale-[1.15]", i >= 4 && "-mt-3.5")}>
+            <button type="button" onClick={() => setAberto(pessoa)} aria-label={`Ver ${pessoa.fullName}`} title={pessoa.fullName} className="flex">
+              <Avatar nome={pessoa.fullName} src={pessoa.urlPhoto} size={60} />
             </button>
           </li>
         ))}
-        {data?.length === 0 && <li className="font-secondary text-[13px] text-muted-foreground">Ainda não há colaboradores.</li>}
-        <li>
-          <TransitionLink href="/comunidade" className="text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:text-[15px]">
-            Ver mais...
-          </TransitionLink>
-        </li>
+        {data?.length === 0 && <li className="text-[16px] text-muted-foreground">Ainda não há colaboradores.</li>}
       </ul>
+      <p className="mt-3 text-center">
+        <TransitionLink href="/comunidade" className="text-[16px] text-muted-foreground transition-colors hover:text-accent-text">
+          Ver mais...
+        </TransitionLink>
+      </p>
       {aberto && <ResumoDialog pessoa={aberto} onFechar={() => setAberto(null)} />}
     </section>
   );

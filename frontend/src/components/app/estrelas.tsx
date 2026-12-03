@@ -13,7 +13,7 @@ const cor = (cheia: boolean) => (cheia ? "text-accent-text" : "text-foreground/2
 // Nota de 1 a 5 só para leitura (Fase 17D)
 export function Estrelas({ nota, className }: { nota: number; className?: string }) {
   return (
-    <span role="img" aria-label={`${nota} de 5 estrelas`} className={cn("inline-flex gap-0.5 text-[13px]", className)}>
+    <span role="img" aria-label={`${nota} de 5 estrelas`} className={cn("inline-flex gap-0.5 text-[16px]", className)}>
       {NOTAS.map((n) => (
         <FontAwesomeIcon key={n} icon={faStar} aria-hidden className={cor(n <= nota)} />
       ))}
@@ -60,7 +60,7 @@ export function SeletorEstrelas({ value, onChange, rotulo }: { value: number; on
           data-nota={n}
           onClick={() => escolher(n)}
           onMouseEnter={() => setHover(n)}
-          className="rounded-[4px] p-0.5 text-[22px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className=" p-0.5 text-[22px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <FontAwesomeIcon icon={faStar} aria-hidden className={cor(n <= mostrada)} />
         </button>

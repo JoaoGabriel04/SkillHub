@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 const BACKEND_URL = process.env.BACKEND_URL?.replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  // o selo do modo dev fica sobre o menu (canto inferior esquerdo); os erros continuam aparecendo na tela
+  devIndicators: false,
   async rewrites() {
     return BACKEND_URL ? [{ source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` }] : [];
   },

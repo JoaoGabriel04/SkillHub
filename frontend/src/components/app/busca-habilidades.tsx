@@ -25,7 +25,7 @@ export function BuscaHabilidades({ rotulo, categoria, escolhidas, cheio, onEscol
   return (
     <div>
       <label className="block">
-        <span className="text-[12px] text-muted-foreground">{rotulo}</span>
+        <span className="text-[15px] text-muted-foreground">{rotulo}</span>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -33,13 +33,13 @@ export function BuscaHabilidades({ rotulo, categoria, escolhidas, cheio, onEscol
           onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
           placeholder="Buscar no catálogo"
           disabled={cheio}
-          className="mt-1 w-full border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground disabled:opacity-50"
+          className="mt-1 w-full border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground disabled:opacity-50"
         />
       </label>
       {error ? (
-        <p className="mt-2 text-[12px] text-danger">Não foi possível carregar o catálogo.</p>
+        <p className="mt-2 text-[15px] text-danger">Não foi possível carregar o catálogo.</p>
       ) : cheio ? (
-        <p className="mt-2 text-[12px] text-muted-foreground">Limite atingido. Remova uma para escolher outra.</p>
+        <p className="mt-2 text-[15px] text-muted-foreground">Limite atingido. Remova uma para escolher outra.</p>
       ) : opcoes.length ? (
         <ul className="mt-2 flex max-h-[104px] flex-wrap gap-2 overflow-y-auto" aria-label="Opções do catálogo">
           {opcoes.map((h) => (
@@ -50,7 +50,7 @@ export function BuscaHabilidades({ rotulo, categoria, escolhidas, cheio, onEscol
                   onEscolher(h);
                   setQ("");
                 }}
-                className="rounded-full border border-field px-3 py-1 text-[12px] text-foreground-secondary transition-colors hover:bg-foreground/10 hover:text-foreground"
+                className=" border border-field px-3 py-1 text-[15px] text-foreground-secondary transition-colors hover:bg-foreground/10 hover:text-foreground"
               >
                 {h.nome}
               </button>
@@ -58,7 +58,7 @@ export function BuscaHabilidades({ rotulo, categoria, escolhidas, cheio, onEscol
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-[12px] text-muted-foreground">
+        <p className="mt-2 text-[15px] text-muted-foreground">
           {busca ? "Nada no catálogo com esse nome." : "Digite para buscar."}
         </p>
       )}

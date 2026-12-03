@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { AppHeader } from "@/components/app/app-header";
 import { BottomNav } from "@/components/app/bottom-nav";
@@ -12,10 +12,9 @@ import { chavePreferencias, getPreferencias } from "@/lib/preferencias";
 import { useAuthStore } from "@/stores/auth-store";
 
 // Área logada: exige sessão e perfil completo.
-// Fundo: --background chapado (New Início.png); no Perfil, degradê vertical --bg-profile-from → --bg-profile-to (Perfil.png).
+// Fundo: a imagem das telas de entrada, apagada (.ambiente, globals.css).
 export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const { status, user } = useAuthStore();
 
   useEffect(() => {
@@ -35,30 +34,21 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const ready = logado && (preferencias?.respondido === true || !!erroPreferencias);
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col">
-      <div
-        aria-hidden
-        className={
-          pathname === "/perfil"
-            ? "fixed inset-0 -z-10 bg-[linear-gradient(180deg,var(--bg-profile-from)_0%,var(--bg-profile-to)_100%)]"
-            : "fixed inset-0 -z-10 bg-background"
-        }
-      />
+    <div data-interno className="flex min-h-dvh flex-1 flex-col">
+      <div aria-hidden className="ambiente" />
       {ready ? (
         <>
-          {/* lg+: sidebar à esquerda e a coluna da página ao lado (designs/New Início - Desktop.png) */}
-          <div className="flex flex-1 flex-col lg:flex-row lg:gap-8 lg:p-4">
+          {/* lg+: trilho à esquerda e a coluna da página ao lado */}
+          <div className="flex flex-1 flex-col lg:flex-row">
             <Sidebar />
-            {/* pb: espaço pro menu inferior fixo não cobrir o fim do conteúdo (no desktop não há menu inferior) */}
-            {/* data-page-exit: afunda/desfoca quando a transição de página cobre a tela; a sidebar fica parada */}
-            {/* lg:min-w-0: sem isso a coluna cresce até a largura dos carrosséis e a página rola de lado.
-                lg:overflow-x-clip corta sem criar contêiner de rolagem; fica só aqui, porque overflow num
-                ancestral da sidebar desligaria o sticky (receita da Seção 16.1). A rolagem é a da janela. */}
-            <div data-page-exit className="flex flex-1 flex-col lg:min-w-0 lg:overflow-x-clip">
-              <PageContainer className="flex-1 pb-[90px] lg:pb-6">
-                <AppHeader />
-                {children}
-              </PageContainer>
+            {/* lg:min-w-0: sem isso a coluna cresce até a largura dos carrosséis e a página rola de lado */}
+            <div className="flex flex-1 flex-col lg:min-w-0">
+              <AppHeader />
+              {/* data-page-exit: afunda/desfoca quando a transição de página cobre a tela; trilho e topo ficam parados.
+                  pb: espaço para o menu inferior fixo não cobrir o fim do conteúdo (no desktop não há menu inferior) */}
+              <div data-page-exit className="flex flex-1 flex-col lg:overflow-x-clip">
+                <PageContainer className="flex-1 pb-[96px] lg:pb-10">{children}</PageContainer>
+              </div>
             </div>
           </div>
           <BottomNav />

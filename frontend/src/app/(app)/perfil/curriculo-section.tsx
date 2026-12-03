@@ -22,7 +22,7 @@ function ActionCard({ icon, label, onClick, busy }: { icon: IconDefinition; labe
     <button type="button" onClick={onClick} disabled={busy} className="group w-full text-left disabled:opacity-70">
       <ContentCard className="flex h-[45px] items-center gap-4 px-[14px] transition-colors group-hover:bg-foreground/[0.04]">
         <FontAwesomeIcon icon={busy ? faCircleNotch : icon} spin={busy} className="w-[22px] text-[18px] text-foreground" />
-        <span className="text-[16px] font-semibold text-foreground">{label}</span>
+        <span className="text-[16px] text-foreground">{label}</span>
       </ContentCard>
     </button>
   );
@@ -70,7 +70,7 @@ export function CurriculoSection({ user }: { user: User }) {
   }
 
   return (
-    <section className="mt-[26px]">
+    <section>
       <SectionTitle title="Currículo" onEdit={() => setEditOpen(true)} editLabel="Editar currículo" />
 
       <div className="mt-[16px] grid gap-[12px] sm:grid-cols-2 sm:gap-[17px]">
@@ -84,7 +84,7 @@ export function CurriculoSection({ user }: { user: User }) {
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-[13px] text-danger">
+        <p role="alert" className="mt-2 text-[16px] text-danger">
           {error}
         </p>
       )}

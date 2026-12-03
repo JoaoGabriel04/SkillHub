@@ -59,18 +59,18 @@ export function DeleteAccountDialog({ user, onClose }: { user: User; onClose: ()
       >
         <div className="flex items-center gap-3">
           <FontAwesomeIcon icon={faTriangleExclamation} className="text-[20px] text-danger" />
-          <h2 id={titleId} className="text-[19px] font-bold text-foreground">
+          <h2 id={titleId} className="text-[19px] text-foreground">
             Excluir conta
           </h2>
         </div>
 
-        <p className="mt-4 text-[14px] leading-relaxed text-foreground-secondary">
+        <p className="mt-4 text-[17px] leading-relaxed text-foreground-secondary">
           Esta ação é <strong className="text-foreground">permanente</strong>. Seu perfil, sua foto, seu currículo e
           seus créditos serão apagados e não poderão ser recuperados.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6">
-          <label className="text-[13px] text-muted-foreground" htmlFor={`${titleId}-input`}>
+          <label className="text-[16px] text-muted-foreground" htmlFor={`${titleId}-input`}>
             {user.hasPassword ? (
               "Digite sua senha para confirmar"
             ) : (
@@ -93,12 +93,12 @@ export function DeleteAccountDialog({ user, onClose }: { user: User; onClose: ()
             <FormAlert>{error}</FormAlert>
           </div>
 
-          <div className="mt-4 flex justify-end gap-3 text-[14px]">
+          <div className="mt-4 flex justify-end gap-3 text-[17px]">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-[6px] px-4 py-2 text-foreground-secondary transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-50"
+              className="bt bt-fraco"
             >
               Cancelar
             </button>
@@ -107,9 +107,9 @@ export function DeleteAccountDialog({ user, onClose }: { user: User; onClose: ()
               disabled={!canSubmit || submitting}
               // sem a confirmação, superfície neutra (inativo, não erro); enviando, o vermelho fica com opacidade
               className={cn(
-                "flex items-center gap-2 rounded-[6px] px-4 py-2 font-semibold transition-[filter] disabled:cursor-not-allowed",
+                "bt disabled:cursor-not-allowed",
                 canSubmit
-                  ? "bg-danger-fill text-danger-fill-foreground hover:brightness-110 disabled:opacity-60"
+                  ? "bt-perigo"
                   : "bg-foreground/10 text-foreground-secondary"
               )}
             >

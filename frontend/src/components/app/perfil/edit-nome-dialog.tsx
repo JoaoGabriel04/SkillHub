@@ -68,11 +68,11 @@ export function EditNomeDialog({ user, open, onOpenChange }: Props) {
         />
         {pessoaFisica && (
           <label className="block">
-            <span className="text-[12px] text-muted-foreground">Gênero</span>
+            <span className="text-[15px] text-muted-foreground">Gênero</span>
             <select
               value={genero}
               onChange={(e) => setGenero(e.target.value)}
-              className="mt-1 w-full cursor-pointer border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none focus:border-foreground"
+              className="mt-1 w-full cursor-pointer border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none focus:border-foreground"
             >
               <option value="" disabled>
                 Selecione

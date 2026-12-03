@@ -2,7 +2,6 @@
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
-import { GlassCard } from "@/components/ui/glass-card";
 import { cn } from "@/lib/utils";
 
 type SearchBarProps = {
@@ -13,20 +12,20 @@ type SearchBarProps = {
   className?: string;
 };
 
-// Busca das páginas do menu: pílula de vidro (GlassCard) com lupa à direita
+// Busca dentro de uma página (Configurações): sublinhado que acende, como o campo do topo
 export function SearchBar({ value, onChange, placeholder, label, className }: SearchBarProps) {
   return (
-    <GlassCard className={cn("flex h-[35px] items-center gap-3 rounded-full pr-[14px] pl-[16px] focus-within:border-accent/60 sm:h-11 sm:pr-4 sm:pl-5", className)}>
+    <div className={cn("busca h-11", className)}>
       <input
         type="search"
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent font-secondary text-[12px] text-foreground sm:text-[13px] lg:text-[14px] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent text-[18px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
-      <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden className="text-[16px] text-foreground-secondary sm:text-[18px]" />
-    </GlassCard>
+      <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden className="text-[17px]" />
+    </div>
   );
 }
 

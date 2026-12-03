@@ -54,13 +54,13 @@ export function SeletorTema({ rotuloId, className }: { rotuloId: string; classNa
             data-opcao={opcao}
             onClick={() => escolher(opcao)}
             className={cn(
-              "flex h-9 items-center gap-2 rounded-full border px-3 font-secondary text-[13px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-[14px]",
+              "flex h-9 items-center gap-2 border px-3 text-[16px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-[17px]",
               marcada
                 ? "border-accent-soft-border bg-accent-soft text-accent-text"
                 : "border-glass-border text-foreground-secondary hover:text-foreground"
             )}
           >
-            <FontAwesomeIcon icon={OPCOES[opcao].icon} aria-hidden className="text-[13px]" />
+            <FontAwesomeIcon icon={OPCOES[opcao].icon} aria-hidden className="text-[16px]" />
             {OPCOES[opcao].label}
           </button>
         );

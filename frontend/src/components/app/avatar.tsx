@@ -2,7 +2,7 @@ import Image from "next/image";
 import { AVATAR_CORES, AVATAR_INICIAL } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-// Foto do usuário (urlPhoto, Cloudinary) ou iniciais sobre uma cor derivada do nome.
+// Foto do usuário (urlPhoto, Cloudinary) ou iniciais sobre uma cor derivada do nome, sempre num hexágono.
 
 function iniciais(nome: string) {
   const partes = nome.trim().split(/\s+/);
@@ -18,15 +18,16 @@ function corDoNome(nome: string) {
 type AvatarProps = { nome: string; src?: string | null; size: number; className?: string };
 
 export function Avatar({ nome, src, size, className }: AvatarProps) {
+  const medida = { width: size, height: Math.round(size * 1.1547) };
   if (src) {
     return (
       <Image
         src={src}
         alt={nome}
-        width={size}
-        height={size}
-        className={cn("shrink-0 rounded-full object-cover", className)}
-        style={{ width: size, height: size }}
+        width={medida.width}
+        height={medida.height}
+        className={cn("hexa shrink-0 object-cover", className)}
+        style={medida}
       />
     );
   }
@@ -34,8 +35,8 @@ export function Avatar({ nome, src, size, className }: AvatarProps) {
     <span
       role="img"
       aria-label={nome}
-      className={cn("flex shrink-0 items-center justify-center rounded-full font-secondary font-semibold", className)}
-      style={{ width: size, height: size, backgroundColor: corDoNome(nome), color: AVATAR_INICIAL, fontSize: size * 0.36 }}
+      className={cn("hexa flex shrink-0 items-center justify-center font-jersey-25", className)}
+      style={{ ...medida, backgroundColor: corDoNome(nome), color: AVATAR_INICIAL, fontSize: size * 0.42 }}
     >
       {iniciais(nome)}
     </span>

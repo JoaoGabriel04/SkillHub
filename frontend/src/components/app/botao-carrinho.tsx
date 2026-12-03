@@ -23,13 +23,13 @@ export function BotaoCarrinho() {
         type="button"
         onClick={() => setEtapa("carrinho")}
         aria-label={quantidade ? `Carrinho: ${quantidade} ${quantidade === 1 ? "item" : "itens"}` : "Carrinho vazio"}
-        className="relative flex size-8 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-foreground/10 sm:size-9"
+        className="bt bt-fraco relative px-3!"
       >
         <ShoppingCart size={20} aria-hidden />
         {quantidade > 0 && (
           <span
             aria-hidden
-            className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 font-secondary text-[10px] leading-none font-semibold text-accent-foreground tabular-nums"
+            className="grad-hexa absolute -top-2 -right-2 flex h-[20px] min-w-[18px] items-center justify-center px-1 text-[17px] leading-none text-accent-foreground tabular-nums"
           >
             {quantidade > 99 ? "99+" : quantidade}
           </span>

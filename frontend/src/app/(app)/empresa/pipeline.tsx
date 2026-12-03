@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Cartao } from "./cartao";
 
 const botao =
-  "rounded-full border border-glass-border px-3 py-1 text-[12px] text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50";
+  " border border-glass-border px-3 py-1 text-[15px] text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50";
 
 function Item({ item }: { item: ItemPipeline }) {
   const { mutate } = useSWRConfig();
@@ -36,11 +36,11 @@ function Item({ item }: { item: ItemPipeline }) {
     <li aria-label={item.talento.fullName}>
       <ContentCard className="px-4 py-3">
         <Cartao talento={item.talento}>
-          <p className="font-secondary text-[12px] text-muted-foreground">
+          <p className=" text-[15px] text-muted-foreground">
             {pedidos === 1 ? "1 pedido seu com essa pessoa" : `${pedidos} pedidos seus com essa pessoa`}
           </p>
           {avaliacoes.map((a) => (
-            <p key={a.id} className="font-secondary text-[12px] break-words text-muted-foreground">
+            <p key={a.id} className=" text-[15px] break-words text-muted-foreground">
               {a.de === "EMPRESA" ? "Você avaliou" : "Avaliou você"}: {a.nota} de 5{a.comentario ? `. ${a.comentario}` : ""}
             </p>
           ))}
@@ -59,13 +59,13 @@ function Item({ item }: { item: ItemPipeline }) {
             ))}
           </div>
           <label className="mt-3 block">
-            <span className="text-[11px] text-muted-foreground">Nota privada</span>
+            <span className="text-[14px] text-muted-foreground">Nota privada</span>
             <textarea
               value={nota}
               onChange={(e) => setNota(e.target.value)}
               rows={2}
               maxLength={300}
-              className="mt-1 w-full resize-none border-b border-field bg-transparent text-[13px] text-foreground outline-none focus:border-foreground"
+              className="mt-1 w-full resize-none border-b border-field bg-transparent text-[16px] text-foreground outline-none focus:border-foreground"
             />
           </label>
           <div className="mt-2 flex justify-end gap-2">
@@ -82,7 +82,7 @@ function Item({ item }: { item: ItemPipeline }) {
             </button>
           </div>
           {erro && (
-            <p role="alert" className="mt-2 text-[12px] text-danger">
+            <p role="alert" className="mt-2 text-[15px] text-danger">
               {erro}
             </p>
           )}
@@ -99,13 +99,13 @@ export function Pipeline() {
     <section aria-label="Pipeline de talentos" className="mt-8">
       <SectionHeader title="Pipeline de talentos" />
       {error && (
-        <p role="alert" className="mt-3 text-[13px] text-danger">
+        <p role="alert" className="mt-3 text-[16px] text-danger">
           Não foi possível carregar o pipeline.
         </p>
       )}
-      {!data && !error && <p className="mt-3 text-[13px] text-muted-foreground">Carregando...</p>}
+      {!data && !error && <p className="mt-3 text-[16px] text-muted-foreground">Carregando...</p>}
       {data?.itens.length === 0 && (
-        <p className="mt-3 font-secondary text-[13px] text-muted-foreground">Nenhum talento salvo. Salve alguém na lista abaixo para acompanhar.</p>
+        <p className="mt-3 text-[16px] text-muted-foreground">Nenhum talento salvo. Salve alguém na lista abaixo para acompanhar.</p>
       )}
       <ul className="mt-3 grid gap-3 lg:grid-cols-2">
         {data?.itens.map((item) => (

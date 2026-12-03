@@ -12,7 +12,6 @@ import { ProdutoCard } from "@/components/app/produto-card";
 import { ProdutoCardEsqueleto } from "@/components/app/produto-card-esqueleto";
 import { PublicarProdutoDialog } from "@/components/app/publicar-produto-dialog";
 import { ScrollRow } from "@/components/app/scroll-row";
-import { SearchBar } from "@/components/app/search-bar";
 import { SectionHeader } from "@/components/app/section-header";
 import { ContentCard } from "@/components/ui/content-card";
 import { CtaButton, ctaButtonClass } from "@/components/ui/cta-button";
@@ -22,6 +21,7 @@ import { CHAVE_COMPRAS, CHAVE_VENDAS, getCompras, getVendas } from "@/lib/pedido
 import { CHAVE_MEUS_PRODUTOS, chaveProdutos, getMeusProdutos, getProdutos, type FiltrosProdutos } from "@/lib/produtos";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
+import { useBusca } from "@/stores/busca-store";
 import { CATEGORIAS_PRODUTO, type CategoriaProduto } from "@/types/produto";
 
 // Faixa listrada do topo e da base dos banners (no mockup era roxa; segue o ciano da marca, --stripe por tema)
@@ -31,18 +31,18 @@ const LIMITE = 50; // o máximo por requisição da API; "carregar mais" fica pa
 
 function DestaqueBanner({ destaque }: { destaque: Destaque }) {
   return (
-    <article className="relative flex h-[130px] w-[86%] max-w-[341px] items-center overflow-hidden rounded-[10px] bg-banner pl-[14px] shadow-(--banner-shadow) sm:h-[160px] sm:w-[440px] sm:max-w-none sm:pl-6 lg:w-[480px]">
+    <article className="painel cantos relative flex h-[130px] w-[86%] max-w-[341px] items-center overflow-hidden pl-[14px] sm:h-[160px] sm:w-[440px] sm:max-w-none sm:pl-6 lg:w-[480px]">
       <div aria-hidden className={cn("absolute inset-x-0 top-0 h-[6px]", LISTRA)} />
       <div aria-hidden className={cn("absolute inset-x-0 bottom-0 h-[6px]", LISTRA)} />
       <div className="relative z-10 min-w-0 flex-1">
-        <p className="font-secondary text-[18px] leading-none font-semibold text-foreground italic sm:text-[22px]">{destaque.chamada}</p>
-        <p className="mt-[6px] font-secondary text-[13px] leading-tight font-semibold text-foreground sm:text-[16px]">
+        <p className=" text-[18px] leading-none text-foreground sm:text-[22px]">{destaque.chamada}</p>
+        <p className="mt-[6px] text-[16px] leading-tight text-foreground sm:text-[16px]">
           {destaque.titulo} <span className="text-accent-text">{destaque.realce}</span>
         </p>
         <button
           type="button"
           onClick={() => emBreve("O download do guia")}
-          className={cn(ctaButtonClass, "mt-[10px] px-[14px] py-[3px] sm:mt-3 sm:px-5 sm:py-[5px] sm:text-[13px]")}
+          className={cn(ctaButtonClass, "mt-2.5")}
         >
           {destaque.cta}
         </button>
@@ -73,7 +73,7 @@ const buscarLinhas = () => Promise.all(CATEGORIAS_PRODUTO.map((categoria) => get
 function LinhaEsqueleto() {
   return (
     <section className="mt-[20px] sm:mt-10" aria-busy>
-      <span className="block h-4 w-40 animate-pulse rounded bg-foreground/10" />
+      <span className="block h-4 w-40 animate-pulse bg-foreground/10" />
       <ScrollRow label="Carregando" className="mt-[10px] sm:mt-4">
         {[0, 1, 2].map((i) => (
           <ProdutoCardEsqueleto key={i} />
@@ -86,7 +86,7 @@ function LinhaEsqueleto() {
 function ErroAoCarregar({ onTentar, oQue = "os produtos", className = "mt-12" }: { onTentar: () => void; oQue?: string; className?: string }) {
   return (
     <div role="alert" className={cn("flex flex-col items-center gap-3 text-center", className)}>
-      <p className="font-secondary text-[13px] text-muted-foreground sm:text-[15px]">Não foi possível carregar {oQue}.</p>
+      <p className=" text-[16px] text-muted-foreground sm:text-[18px]">Não foi possível carregar {oQue}.</p>
       <CtaButton onClick={onTentar} className="h-8 px-4">
         Tentar de novo
       </CtaButton>
@@ -101,7 +101,7 @@ export default function ProdutosPage() {
   const perfil = useAuthStore((s) => s.user?.perfil);
   const vende = perfil === "Colaborador" || perfil === "Empresa";
   const { data: destaques } = useSWR("produtos/destaques", getDestaques);
-  const [busca, setBusca] = useState("");
+  const [busca, setBusca] = useBusca("/produtos");
   const [categoria, setCategoria] = useState<CategoriaProduto | null>(null);
   const [publicando, setPublicando] = useState(false);
   const termo = useDebounce(busca.trim());
@@ -129,44 +129,33 @@ export default function ProdutosPage() {
 
   return (
     <main className="pb-4">
-      <div className="flex items-end justify-between gap-3">
-        <PageTitle>Produtos</PageTitle>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <PageTitle sub="Feito por quem está na plataforma, pago com créditos.">Produtos</PageTitle>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <ChipRow label="Categorias" className="gap-2">
+          {CATEGORIAS_PRODUTO.map((c) => (
+            <button key={c} type="button" aria-pressed={categoria === c} data-ativo={categoria === c ? "" : undefined} onClick={() => setCategoria(categoria === c ? null : c)} className="chip">
+              {c}
+            </button>
+          ))}
+        </ChipRow>
+        <div className="flex shrink-0 items-center gap-2.5">
           <BotaoCarrinho />
           {vende && (
-            <CtaButton onClick={() => setPublicando(true)} className="flex h-8 shrink-0 items-center gap-2 px-3 sm:h-9 sm:px-4">
-              <FontAwesomeIcon icon={faPlus} className="text-[11px] sm:text-[12px]" />
+            <CtaButton onClick={() => setPublicando(true)}>
+              <FontAwesomeIcon icon={faPlus} className="text-[15px]" />
               Publicar
             </CtaButton>
           )}
         </div>
       </div>
 
-      <ChipRow label="Categorias" className="mt-[20px] justify-between gap-2 sm:mt-6 sm:justify-start sm:gap-8">
-        {CATEGORIAS_PRODUTO.map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={categoria === c}
-            onClick={() => setCategoria(categoria === c ? null : c)}
-            className={cn(
-              "w-[64px] shrink-0 text-center font-secondary text-[10px] leading-[1.2] font-semibold transition-colors sm:w-auto sm:text-[13px] lg:text-[14px]",
-              categoria === c ? "text-accent-text" : "text-foreground hover:text-accent-text"
-            )}
-          >
-            {c}
-          </button>
-        ))}
-      </ChipRow>
-
-      <SearchBar value={busca} onChange={setBusca} placeholder="ex: Livro de Programação" label="Buscar produtos" className="mt-[12px] sm:mt-5" />
-
       {lista.error ? (
         <ErroAoCarregar onTentar={() => lista.mutate()} />
       ) : filtrando ? (
         <section className="mt-[20px] sm:mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] text-foreground-secondary sm:text-[18px] lg:text-[20px]">
+            <h2 className="text-[18px] text-foreground-secondary sm:text-[18px] lg:text-[20px]">
               {categoria ?? "Resultados"} {resultados.data && <span className="text-muted-foreground">({resultados.data.length})</span>}
             </h2>
             <button
@@ -175,13 +164,13 @@ export default function ProdutosPage() {
                 setBusca("");
                 setCategoria(null);
               }}
-              className="font-secondary text-[12px] text-accent-text hover:text-foreground sm:text-[14px]"
+              className=" text-[15px] text-accent-text hover:text-foreground sm:text-[17px]"
             >
               Limpar filtros
             </button>
           </div>
           {!resultados.data ? (
-            <ul aria-busy className="mt-[18px] grid grid-cols-2 gap-x-[20px] gap-y-[18px] sm:grid-cols-3 lg:grid-cols-5">
+            <ul aria-busy className="mt-[18px] grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 min-[1400px]:grid-cols-5">
               {[0, 1, 2].map((i) => (
                 <li key={i}>
                   <ProdutoCardEsqueleto className="w-full" />
@@ -189,11 +178,11 @@ export default function ProdutosPage() {
               ))}
             </ul>
           ) : resultados.data.length === 0 ? (
-            <p className="mt-10 text-center font-secondary text-[13px] text-muted-foreground sm:text-[15px]">
+            <p className="mt-10 text-center text-[16px] text-muted-foreground sm:text-[18px]">
               {categoria && !busca.trim() ? "Ainda não há produtos nessa categoria." : "Nenhum produto encontrado."}
             </p>
           ) : (
-            <ul className="mt-[18px] grid grid-cols-2 gap-x-[20px] gap-y-[18px] sm:grid-cols-3 lg:grid-cols-5">
+            <ul className="mt-[18px] grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 min-[1400px]:grid-cols-5">
               {resultados.data.map((p, i) => (
                 <li key={p.id}>
                   <ProdutoCard produto={p} className="w-full" acimaDaDobra={i < 10} />
@@ -238,12 +227,12 @@ export default function ProdutosPage() {
           {vende && meus.data?.length === 0 && (
             <section className="mt-[20px] sm:mt-10">
               <SectionHeader title="Seus produtos" />
-              <ContentCard className="mt-[10px] flex flex-col items-start gap-3 px-4 py-4 font-secondary sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <p className="text-[13px] text-foreground-secondary sm:text-[14px]">
+              <ContentCard className="mt-[10px] flex flex-col items-start gap-3 px-4 py-4 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <p className="text-[16px] text-foreground-secondary sm:text-[17px]">
                   Você ainda não publicou nenhum produto. Tem algo para vender? Publique e ele aparece aqui.
                 </p>
                 <CtaButton onClick={() => setPublicando(true)} className="flex h-8 shrink-0 items-center gap-2 px-4">
-                  <FontAwesomeIcon icon={faPlus} className="text-[11px] sm:text-[12px]" />
+                  <FontAwesomeIcon icon={faPlus} className="text-[14px] sm:text-[15px]" />
                   Publicar produto
                 </CtaButton>
               </ContentCard>
@@ -265,16 +254,16 @@ export default function ProdutosPage() {
               <LinhaEsqueleto />
             </>
           ) : linhas.length === 0 ? (
-            <p className="mt-12 text-center font-secondary text-[13px] text-muted-foreground sm:text-[15px]">Ainda não há produtos à venda.</p>
+            <p className="mt-12 text-center text-[16px] text-muted-foreground sm:text-[18px]">Ainda não há produtos à venda.</p>
           ) : (
             linhas.map((linha) => (
-              <section key={linha.categoria} className="mt-[20px] sm:mt-10">
+              <section key={linha.categoria} aria-label={linha.categoria} className="mt-7">
                 <SectionHeader title={linha.categoria} onMore={() => setCategoria(linha.categoria)} />
-                <ScrollRow label={linha.categoria} className="mt-[10px] sm:mt-4">
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 min-[1400px]:grid-cols-5">
                   {linha.itens.map((p, i) => (
-                    <ProdutoCard key={p.id} produto={p} acimaDaDobra={naDobra(linha.categoria, i)} />
+                    <ProdutoCard key={p.id} produto={p} className="w-full" acimaDaDobra={naDobra(linha.categoria, i)} />
                   ))}
-                </ScrollRow>
+                </div>
               </section>
             ))
           )}

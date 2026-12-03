@@ -1,9 +1,11 @@
 "use client";
 
 import useSWR from "swr";
+import { SectionHeader } from "@/components/app/section-header";
 import { ContentCard } from "@/components/ui/content-card";
 import { chaveResumoDoUsuario, formatMedia, getResumoDoUsuario } from "@/lib/avaliacoes";
 import { useAuthStore } from "@/stores/auth-store";
+import { AvaliacoesSection } from "./avaliacoes-section";
 import { CompetenciasSection } from "./competencias-section";
 import { CurriculoSection } from "./curriculo-section";
 import { EmpresaSection } from "./empresa-section";
@@ -14,7 +16,8 @@ import { ProfileHero } from "./profile-hero";
 // Fase 17D: "Colaborações" (pedidos concluídos, como autor ou colaborador) e "Avaliações" (a média; sem
 // nenhuma, "–") vêm do resumo público. ⚠️ "Experiência" ainda não tem backend: mostra 0.
 
-// designs/New Perfil.png — cada seção editável abre o seu modal (components/app/perfil/)
+// designs "Trilho": capa do perfil; à esquerda habilidades, qualidades, currículo e avaliações; à direita a
+// reputação (primeiro no HTML e no celular). Cada seção editável abre o seu modal (components/app/perfil/).
 export default function PerfilPage() {
   const user = useAuthStore((s) => s.user);
   const resumo = useSWR(user ? chaveResumoDoUsuario(user.id) : null, () => getResumoDoUsuario(user!.id));
@@ -27,31 +30,39 @@ export default function PerfilPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-[760px] pb-4">
+    <main className="pb-4">
       <ProfileHero user={user} />
 
-      <ContentCard className="mt-[16px] px-4 pt-[9px] pb-[8px] sm:mt-8 sm:py-4">
-        <h2 className="text-center text-[20px] font-semibold text-foreground sm:text-[22px] lg:text-[24px]">Experiências Profissionais</h2>
-        <dl className="mt-[12px] grid grid-cols-3 text-center">
-          {estatisticas.map(({ label, valor }) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-[11px] text-foreground/90 sm:text-[13px]">{label}</dt>
-              <dd className="text-[19px] leading-tight text-foreground sm:text-[22px]">{valor}</dd>
-            </div>
-          ))}
-        </dl>
-      </ContentCard>
+      <div className="mt-6 grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_312px]">
+        <div className="flex min-w-0 flex-col gap-7 xl:col-start-2 xl:row-start-1">
+          <section>
+            <SectionHeader title="Experiências Profissionais" />
+            <ContentCard className="mt-3 px-3 py-4">
+              <dl className="grid grid-cols-3 text-center">
+                {estatisticas.map(({ label, valor }) => (
+                  <div key={label} className="flex flex-col-reverse">
+                    <dt className="text-[15px] text-muted-foreground">{label}</dt>
+                    <dd className="font-jersey-25 text-[30px] leading-tight text-foreground">{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+            </ContentCard>
+          </section>
+          {user.perfil === "Colaborador" && <ImpactScoreSection user={user} />}
+        </div>
 
-      {user.perfil === "Empresa" && <EmpresaSection user={user} />}
-
-      {user.perfil === "Colaborador" && (
-        <>
-          <ImpactScoreSection user={user} />
-          <HabilidadesSection user={user} />
-          <CompetenciasSection user={user} />
-          <CurriculoSection user={user} />
-        </>
-      )}
+        <div className="flex min-w-0 flex-col gap-7 xl:col-start-1 xl:row-start-1">
+          {user.perfil === "Empresa" && <EmpresaSection user={user} />}
+          {user.perfil === "Colaborador" && (
+            <>
+              <HabilidadesSection user={user} />
+              <CompetenciasSection user={user} />
+              <CurriculoSection user={user} />
+            </>
+          )}
+          <AvaliacoesSection user={user} />
+        </div>
+      </div>
     </main>
   );
 }

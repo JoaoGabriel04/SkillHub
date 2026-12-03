@@ -26,7 +26,7 @@ type Props = {
   onDesatualizado?: () => void; // preço, estoque ou status mudou: o carrinho relê os produtos
 };
 
-const botaoSecundario = "rounded-[6px] px-3 py-2 text-[13px] text-foreground-secondary transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-50";
+const botaoSecundario = "bt bt-fraco";
 
 // Finalizar a compra (Fase 18B): um pedido por vendedor, numa só reserva de créditos. Os créditos ficam
 // reservados até a confirmação do recebimento. O servidor confere de novo o preço, o estoque e o saldo.
@@ -94,55 +94,55 @@ export function CheckoutDialog({ itens, open, onOpenChange, onComprou, onVoltar,
         description="Os créditos ficam reservados até você confirmar o recebimento."
         error={erro}
       >
-        <dl className="flex flex-col gap-2 font-secondary">
+        <dl className="flex flex-col gap-2">
           {grupos.map((g) => (
-            <div key={g.vendedor} className="flex items-center justify-between gap-3 text-[13px]">
+            <div key={g.vendedor} className="flex items-center justify-between gap-3 text-[16px]">
               <dt className="min-w-0 truncate text-foreground-secondary">
                 {g.vendedor} · {g.itens} {g.itens === 1 ? "item" : "itens"}
               </dt>
               <dd className="shrink-0 text-foreground tabular-nums">{creditos(g.subtotal)}</dd>
             </div>
           ))}
-          <div className="mt-1 flex items-center justify-between border-t border-foreground/10 pt-2 text-[14px]">
-            <dt className="font-semibold text-foreground">Total</dt>
-            <dd className="font-semibold text-foreground tabular-nums">{creditos(total)}</dd>
+          <div className="mt-1 flex items-center justify-between border-t border-foreground/10 pt-2 text-[17px]">
+            <dt className=" text-foreground">Total</dt>
+            <dd className=" text-foreground tabular-nums">{creditos(total)}</dd>
           </div>
-          <div className="flex items-center justify-between text-[13px]">
+          <div className="flex items-center justify-between text-[16px]">
             <dt className="text-foreground-secondary">Seu saldo</dt>
             <dd className={cn("tabular-nums", insuficiente ? "text-danger" : "text-foreground")}>{creditos(saldo)}</dd>
           </div>
         </dl>
 
         {insuficiente ? (
-          <div role="alert" className="mt-5 flex flex-col items-start gap-3 rounded-[10px] bg-foreground/[0.05] px-3 py-3 font-secondary">
-            <p className="text-[13px] text-foreground">
+          <div role="alert" className="mt-5 flex flex-col items-start gap-3 bg-foreground/[0.05] px-3 py-3">
+            <p className="text-[16px] text-foreground">
               {faltam > 0 ? `Faltam ${creditos(faltam)} para esta compra.` : "Seu saldo não cobre esta compra."}
             </p>
-            <button type="button" onClick={() => setExtrato(true)} className="text-[13px] text-accent-text hover:text-foreground">
+            <button type="button" onClick={() => setExtrato(true)} className="text-[16px] text-accent-text hover:text-foreground">
               Ver extrato
             </button>
           </div>
         ) : (
           <>
-            <label className="mt-5 block font-secondary">
-              <span className="text-[12px] text-muted-foreground">Observação (opcional)</span>
+            <label className="mt-5 block">
+              <span className="text-[15px] text-muted-foreground">Observação (opcional)</span>
               <textarea
                 rows={2}
                 maxLength={OBSERVACAO_MAX}
                 value={observacao}
                 onChange={(e) => setObservacao(e.target.value)}
                 placeholder="Algo que o vendedor precise saber"
-                className="mt-1 w-full resize-none border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground"
+                className="mt-1 w-full resize-none border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground"
               />
-              <span className="block text-right text-[11px] text-muted-foreground tabular-nums">
+              <span className="block text-right text-[14px] text-muted-foreground tabular-nums">
                 {observacao.length}/{OBSERVACAO_MAX}
               </span>
             </label>
-            <p className="mt-2 font-secondary text-[12px] text-muted-foreground">O vendedor poderá falar com você pelo WhatsApp para combinar a entrega.</p>
+            <p className="mt-2 text-[15px] text-muted-foreground">O vendedor poderá falar com você pelo WhatsApp para combinar a entrega.</p>
           </>
         )}
 
-        <div className="mt-5 flex items-center justify-end gap-2 font-secondary">
+        <div className="mt-5 flex items-center justify-end gap-2">
           <button type="button" onClick={() => (onVoltar ? onVoltar() : onOpenChange(false))} disabled={enviando} className={botaoSecundario}>
             Voltar
           </button>

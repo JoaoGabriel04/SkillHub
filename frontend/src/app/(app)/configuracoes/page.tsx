@@ -48,7 +48,7 @@ export default function ConfiguracoesPage() {
 
   return (
     <main className="mx-auto max-w-[760px] pb-4">
-      <PageTitle>Configurações</PageTitle>
+      <PageTitle sub="Conta, aparência e privacidade.">Configurações</PageTitle>
       <SearchBar value={busca} onChange={setBusca} placeholder="ex: Tema Escuro" label="Buscar configurações" className="mt-[33px] sm:mt-8" />
 
       <ul className="mt-[25px] flex flex-col gap-[14px] sm:mt-8 sm:gap-4">
@@ -57,10 +57,10 @@ export default function ConfiguracoesPage() {
             {"aparencia" in item ? (
               <ContentCard className="flex flex-col gap-3 px-[19px] py-[14px] sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-4">
                 <div className="min-w-0 flex-1">
-                  <p id={rotuloAparencia} className="text-[15px] text-foreground sm:text-[17px]">
+                  <p id={rotuloAparencia} className="text-[18px] text-foreground sm:text-[17px]">
                     {item.label}
                   </p>
-                  <p className="mt-[3px] font-secondary text-[11px] text-muted-foreground sm:mt-1 sm:text-[13px]">
+                  <p className="mt-[3px] text-[14px] text-muted-foreground sm:mt-1 sm:text-[16px]">
                     {item.descricao}. {descricaoTema}
                   </p>
                 </div>
@@ -70,12 +70,12 @@ export default function ConfiguracoesPage() {
               <button type="button" onClick={(e) => item.acao(e.currentTarget)} className="group w-full text-left">
                 <ContentCard className="flex h-[64px] items-center px-[19px] transition-colors group-hover:bg-foreground/[0.04] sm:h-[76px] sm:px-6">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] text-foreground sm:text-[17px]">{item.label}</p>
-                    <p className="mt-[3px] truncate font-secondary text-[11px] text-muted-foreground sm:mt-1 sm:text-[13px]">{item.descricao}</p>
+                    <p className="text-[18px] text-foreground sm:text-[17px]">{item.label}</p>
+                    <p className="mt-[3px] truncate text-[14px] text-muted-foreground sm:mt-1 sm:text-[16px]">{item.descricao}</p>
                   </div>
                   <FontAwesomeIcon
                     icon={faChevronRight}
-                    className="text-[12px] text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground sm:text-[14px]"
+                    className="text-[15px] text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground sm:text-[17px]"
                   />
                 </ContentCard>
               </button>
@@ -83,25 +83,25 @@ export default function ConfiguracoesPage() {
           </li>
         ))}
         {visiveis.length === 0 && (
-          <li className="mt-6 text-center font-secondary text-[13px] text-muted-foreground sm:text-[15px]">Nenhuma configuração encontrada.</li>
+          <li className="mt-6 text-center text-[16px] text-muted-foreground sm:text-[18px]">Nenhuma configuração encontrada.</li>
         )}
       </ul>
 
       <Dialog open={privacidadeOpen} onOpenChange={setPrivacidadeOpen}>
-        <DialogContent className="max-w-[400px] rounded-[24px] border border-glass-strong-border bg-glass-strong p-6 ring-0 backdrop-blur-[20px] sm:max-w-[400px]">
-          <DialogTitle className="text-[19px] font-bold text-foreground">Privacidade e Segurança</DialogTitle>
-          <DialogDescription className="font-secondary text-[13px] text-muted-foreground">
+        <DialogContent className="max-w-[400px] border border-glass-strong-border bg-glass-strong p-6 ring-0 backdrop-blur-[20px] sm:max-w-[400px]">
+          <DialogTitle className="text-[19px] text-foreground">Privacidade e Segurança</DialogTitle>
+          <DialogDescription className=" text-[16px] text-muted-foreground">
             Conectado como <span className="text-foreground">{user?.email}</span>
           </DialogDescription>
           <div className="mt-2 flex flex-col gap-1">
             <button
               type="button"
               onClick={() => emBreve("A troca de senha")}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 font-secondary text-sm text-foreground transition-colors hover:bg-foreground/10"
+              className="flex items-center gap-3 px-3 py-2.5 text-[16px] text-foreground transition-colors hover:bg-foreground/10"
             >
               <FontAwesomeIcon icon={faKey} className="w-4 text-muted-foreground" />
               Alterar senha
-              <span className="ml-auto text-[11px] text-muted-foreground">em breve</span>
+              <span className="ml-auto text-[14px] text-muted-foreground">em breve</span>
             </button>
             <div className="mx-3 my-1 border-t border-foreground/10" />
             <button
@@ -110,7 +110,7 @@ export default function ConfiguracoesPage() {
                 setPrivacidadeOpen(false);
                 setExcluirOpen(true);
               }}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 font-secondary text-sm text-danger transition-colors hover:bg-danger/10"
+              className="flex items-center gap-3 px-3 py-2.5 text-[16px] text-danger transition-colors hover:bg-danger/10"
             >
               <FontAwesomeIcon icon={faUserXmark} className="w-4" />
               Excluir conta

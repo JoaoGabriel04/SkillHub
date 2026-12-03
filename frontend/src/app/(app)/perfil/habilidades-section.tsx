@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { BuscaHabilidades } from "@/components/app/busca-habilidades";
+import { Celulas } from "@/components/app/celulas";
 import { ProfileDialog } from "@/components/app/perfil/profile-dialog";
 import { ContentCard } from "@/components/ui/content-card";
 import { getApiErrorMessage } from "@/lib/api";
@@ -65,12 +66,12 @@ function EditarHabilidadesDialog({ atuais, onFechar, onSalvo }: { atuais: MinhaH
       <ul className="mt-4 flex max-h-[260px] flex-col gap-3 overflow-y-auto pr-1">
         {linhas.map((l) => (
           <li key={l.id} className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">{l.nome}</span>
+            <span className="min-w-0 flex-1 truncate text-[16px] text-foreground">{l.nome}</span>
             <select
               aria-label={`Nível em ${l.nome}`}
               value={l.nivel || ""}
               onChange={(e) => mudar(l.id, { nivel: Number(e.target.value) })}
-              className="cursor-pointer border-b border-field bg-transparent pb-1 text-[13px] text-foreground outline-none focus:border-foreground"
+              className="cursor-pointer border-b border-field bg-transparent pb-1 text-[16px] text-foreground outline-none focus:border-foreground"
             >
               <option value="" disabled className="bg-background">
                 Nível
@@ -88,7 +89,7 @@ function EditarHabilidadesDialog({ atuais, onFechar, onSalvo }: { atuais: MinhaH
               maxLength={2}
               value={l.anos}
               onChange={(e) => mudar(l.id, { anos: e.target.value })}
-              className="w-12 border-b border-field bg-transparent pb-1 text-center text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground"
+              className="w-12 border-b border-field bg-transparent pb-1 text-center text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground"
             />
             <button
               type="button"
@@ -111,22 +112,24 @@ export function HabilidadesSection({ user }: { user: User }) {
   const [editando, setEditando] = useState(false);
 
   return (
-    <section className="mt-[27px]">
+    <section>
       <SectionTitle title="Habilidades" onEdit={data ? () => setEditando(true) : undefined} editLabel="Editar habilidades" />
       {error ? (
-        <p className="mt-3 font-secondary text-[13px] text-muted-foreground">Não foi possível carregar as habilidades.</p>
+        <p className="mt-3 text-[16px] text-muted-foreground">Não foi possível carregar as habilidades.</p>
       ) : data && data.length === 0 ? (
         <button type="button" onClick={() => setEditando(true)} className="group mt-[16px] w-full text-left">
           <ContentCard className="flex h-[45px] items-center gap-4 px-[14px] transition-colors group-hover:bg-foreground/[0.04]">
             <FontAwesomeIcon icon={faPlus} className="w-[22px] text-[18px] text-foreground" />
-            <span className="text-[16px] font-semibold text-foreground">Adicionar habilidades</span>
+            <span className="text-[16px] text-foreground">Adicionar habilidades</span>
           </ContentCard>
         </button>
       ) : (
-        <ul className="mt-[16px] flex flex-wrap gap-2">
+        <ul className="painel mt-3 divide-y divide-(--linha) px-4">
           {data?.map((h) => (
-            <li key={h.id} className="rounded-full bg-foreground/[0.07] px-3 py-1.5 text-[13px] text-foreground">
-              {h.nome} <span className="text-muted-foreground">· {rotuloNivel(h.nivel)}</span>
+            <li key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto_96px] items-center gap-3.5 py-2.5">
+              <span className="truncate text-[17px] text-foreground">{h.nome}</span>
+              <Celulas acesas={h.nivel} total={NIVEIS.length} rotulo={`nível ${h.nivel} de ${NIVEIS.length}`} />
+              <span className="text-right text-[18px] text-muted-foreground">{rotuloNivel(h.nivel)}</span>
             </li>
           ))}
         </ul>

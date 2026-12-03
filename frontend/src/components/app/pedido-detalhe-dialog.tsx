@@ -22,15 +22,15 @@ type Props = { pedidoId: string; resumo?: PedidoResumo; open: boolean; onOpenCha
 type Confirmando = null | "cancelar" | "confirmar";
 
 // base sem cor: o cn do projeto (pacote "cn") só junta classes, não resolve conflito de cor
-const botaoBase = "rounded-[6px] px-3 py-2 text-[13px] transition-colors hover:bg-foreground/10 disabled:opacity-50";
-const botaoSecundario = cn(botaoBase, "text-foreground-secondary hover:text-foreground");
+const botaoBase = "bt";
+const botaoSecundario = cn(botaoBase, "bt-fraco");
 const quando = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="mt-5 border-t border-foreground/10 pt-4">
-      <h3 className="text-[14px] font-semibold text-foreground">{titulo}</h3>
+      <h3 className="text-[17px] text-foreground">{titulo}</h3>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -47,12 +47,12 @@ function LinhaDoTempo({ pedido }: { pedido: PedidoDetalhe }) {
       : [{ rotulo: "Recebido", em: pedido.concluidoEm }]),
   ].filter((p) => !(pedido.canceladoEm && p.em === null)); // cancelado: some o passo que não aconteceu
   return (
-    <ol className="flex flex-col gap-2 font-secondary">
+    <ol className="flex flex-col gap-2">
       {passos.map((p) => (
-        <li key={p.rotulo} className="flex items-center gap-2.5 text-[13px]">
-          <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full border-2", p.em ? "border-accent bg-accent" : "border-foreground/30")} />
+        <li key={p.rotulo} className="flex items-center gap-2.5 text-[16px]">
+          <span aria-hidden className={cn("size-2.5 shrink-0 border-2", p.em ? "border-accent bg-accent" : "border-foreground/30")} />
           <span className={p.em ? "text-foreground" : "text-muted-foreground"}>{p.rotulo}</span>
-          <span className="ml-auto text-[12px] text-muted-foreground tabular-nums">{p.em ? quando(p.em) : "—"}</span>
+          <span className="ml-auto text-[15px] text-muted-foreground tabular-nums">{p.em ? quando(p.em) : "—"}</span>
         </li>
       ))}
     </ol>
@@ -126,66 +126,66 @@ export function PedidoDetalheDialog({ pedidoId, resumo, open, onOpenChange }: Pr
     <ProfileDialog open={open} onOpenChange={(o) => !ocupado && onOpenChange(o)} title={titulo} description={descricao} error={erro}>
       {error ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-4 text-center">
-          <p className="font-secondary text-[13px] text-muted-foreground">Não foi possível carregar o pedido.</p>
+          <p className=" text-[16px] text-muted-foreground">Não foi possível carregar o pedido.</p>
           <CtaButton onClick={() => mutate()} className="h-8 px-4">
             Tentar de novo
           </CtaButton>
         </div>
       ) : !pedido ? (
         <div aria-busy className="flex animate-pulse flex-col gap-3">
-          <span className="h-4 w-1/2 rounded bg-foreground/10" />
-          <span className="h-12 w-full rounded bg-foreground/10" />
-          <span className="h-12 w-full rounded bg-foreground/10" />
+          <span className="h-4 w-1/2 bg-foreground/10" />
+          <span className="h-12 w-full bg-foreground/10" />
+          <span className="h-12 w-full bg-foreground/10" />
         </div>
       ) : (
         <>
           <LinhaDoTempo pedido={pedido} />
 
           <Secao titulo="Itens">
-            <ul className="flex flex-col gap-2 font-secondary">
+            <ul className="flex flex-col gap-2">
               {pedido.itens.map((item) => (
                 <li key={item.id} className="flex items-center gap-3">
-                  <div className="relative size-[44px] shrink-0 overflow-hidden rounded-[6px] bg-surface-2">
+                  <div className="relative size-[44px] shrink-0 overflow-hidden bg-surface-2">
                     <FotoDoPedido src={item.imagemUrl} alt="" sizes="44px" />
                   </div>
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">{item.nome}</span>
-                  <span className="shrink-0 text-[12px] text-foreground-secondary tabular-nums">
+                  <span className="min-w-0 flex-1 truncate text-[16px] text-foreground">{item.nome}</span>
+                  <span className="shrink-0 text-[15px] text-foreground-secondary tabular-nums">
                     {item.quantidade} × {creditos(item.precoUnitario)}
                   </span>
                 </li>
               ))}
             </ul>
-            <dl className="mt-3 flex items-center justify-between font-secondary">
-              <dt className="text-[13px] text-foreground-secondary">Total</dt>
-              <dd className="text-[14px] font-semibold text-foreground tabular-nums">{creditos(pedido.total)}</dd>
+            <dl className="mt-3 flex items-center justify-between">
+              <dt className="text-[16px] text-foreground-secondary">Total</dt>
+              <dd className="text-[17px] text-foreground tabular-nums">{creditos(pedido.total)}</dd>
             </dl>
           </Secao>
 
           <Secao titulo={comprador ? "Vendedor" : "Comprador"}>
             {pedido.outraParte ? (
-              <div className="flex items-center gap-2.5 font-secondary">
+              <div className="flex items-center gap-2.5">
                 <Avatar nome={pedido.outraParte.fullName} src={pedido.outraParte.urlPhoto} size={32} />
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] text-foreground">{pedido.outraParte.fullName}</p>
+                  <p className="truncate text-[17px] text-foreground">{pedido.outraParte.fullName}</p>
                   {pedido.outraParteLocal && (pedido.outraParteLocal.cidade || pedido.outraParteLocal.bairro) && (
-                    <p className="truncate text-[12px] text-muted-foreground">
+                    <p className="truncate text-[15px] text-muted-foreground">
                       {[pedido.outraParteLocal.cidade, pedido.outraParteLocal.bairro].filter(Boolean).join(", ")}
                     </p>
                   )}
                 </div>
               </div>
             ) : (
-              <p className="font-secondary text-[13px] text-muted-foreground">Usuário removido</p>
+              <p className=" text-[16px] text-muted-foreground">Usuário removido</p>
             )}
             {pedido.observacao && (
-              <p className="mt-3 font-secondary text-[13px] leading-relaxed whitespace-pre-line text-foreground-secondary">
+              <p className="mt-3 text-[16px] leading-relaxed whitespace-pre-line text-foreground-secondary">
                 <span className="text-muted-foreground">Observação: </span>
                 {pedido.observacao}
               </p>
             )}
             {aberto && pedido.contatoDisponivel && (
               <CtaButton onClick={falar} disabled={!!ocupado} className="mt-4 flex h-9 w-full items-center justify-center gap-2">
-                {carregando("contato") || <FontAwesomeIcon icon={faWhatsapp} className="text-[15px]" />}
+                {carregando("contato") || <FontAwesomeIcon icon={faWhatsapp} className="text-[18px]" />}
                 Falar com o {outro}
               </CtaButton>
             )}
@@ -203,10 +203,10 @@ export function PedidoDetalheDialog({ pedidoId, resumo, open, onOpenChange }: Pr
           )}
 
           {(podeCancelar || podeConfirmar || podeEnviar) && (
-            <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-foreground/10 pt-4 font-secondary">
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-foreground/10 pt-4">
               {confirmando ? (
                 <>
-                  <span className="mr-auto text-[13px] text-foreground-secondary">
+                  <span className="mr-auto text-[16px] text-foreground-secondary">
                     {confirmando === "cancelar"
                       ? "Cancelar este pedido? Os créditos voltam para o comprador e o estoque é devolvido."
                       : `Confirmar o recebimento? Os ${creditos(pedido.total)} vão para o vendedor.`}
@@ -219,7 +219,7 @@ export function PedidoDetalheDialog({ pedidoId, resumo, open, onOpenChange }: Pr
                       type="button"
                       onClick={() => executar("cancelar", () => cancelarPedido(pedido.id), "Pedido cancelado")}
                       disabled={!!ocupado}
-                      className="flex items-center gap-1.5 rounded-[6px] bg-danger-fill px-3 py-2 text-[13px] font-semibold text-danger-fill-foreground transition-[filter] hover:brightness-110 disabled:opacity-50"
+                      className="bt bt-perigo"
                     >
                       {carregando("cancelar")}
                       Sim, cancelar
@@ -238,7 +238,7 @@ export function PedidoDetalheDialog({ pedidoId, resumo, open, onOpenChange }: Pr
               ) : (
                 <>
                   {podeCancelar && (
-                    <button type="button" onClick={() => setConfirmando("cancelar")} disabled={!!ocupado} className={cn(botaoBase, "text-danger")}>
+                    <button type="button" onClick={() => setConfirmando("cancelar")} disabled={!!ocupado} className={cn(botaoBase, "bt-perigo")}>
                       Cancelar pedido
                     </button>
                   )}

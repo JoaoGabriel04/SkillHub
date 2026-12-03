@@ -21,7 +21,7 @@ export function Resumo() {
     <section aria-label="Resumo" className="mt-6">
       <SectionHeader title="Resumo" />
       {error ? (
-        <p role="alert" className="mt-3 text-[13px] text-danger">
+        <p role="alert" className="mt-3 text-[16px] text-danger">
           Não foi possível carregar o resumo.
         </p>
       ) : (
@@ -29,7 +29,7 @@ export function Resumo() {
           {numeros.map((n) => (
             <div key={n.rotulo}>
               <ContentCard className="flex h-full flex-col-reverse px-3 py-3">
-                <dt className="font-secondary text-[11px] text-muted-foreground">{n.rotulo}</dt>
+                <dt className=" text-[14px] text-muted-foreground">{n.rotulo}</dt>
                 <dd className="text-[22px] leading-tight text-foreground tabular-nums">{n.valor ?? "–"}</dd>
               </ContentCard>
             </div>

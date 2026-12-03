@@ -24,7 +24,7 @@ export function ExtratoDialog({ open, onOpenChange }: Props) {
     <ProfileDialog open={open} onOpenChange={onOpenChange} title="Extrato de créditos" description="Tudo o que entrou e saiu do seu saldo, do mais recente ao mais antigo.">
       {error ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-4 text-center">
-          <p className="font-secondary text-[13px] text-muted-foreground">Não foi possível carregar o extrato.</p>
+          <p className=" text-[16px] text-muted-foreground">Não foi possível carregar o extrato.</p>
           <CtaButton onClick={() => mutate()} className="h-8 px-4">
             Tentar de novo
           </CtaButton>
@@ -32,32 +32,32 @@ export function ExtratoDialog({ open, onOpenChange }: Props) {
       ) : isLoading ? (
         <ul aria-busy className="flex flex-col gap-2">
           {[0, 1, 2].map((i) => (
-            <li key={i} className="h-[52px] animate-pulse rounded-[10px] bg-foreground/[0.06]" />
+            <li key={i} className="h-[52px] animate-pulse bg-foreground/[0.06]" />
           ))}
         </ul>
       ) : transacoes.length === 0 ? (
-        <p className="py-4 text-center font-secondary text-[13px] text-muted-foreground">Nenhuma movimentação ainda.</p>
+        <p className="py-4 text-center text-[16px] text-muted-foreground">Nenhuma movimentação ainda.</p>
       ) : (
         <>
           <ul className="flex max-h-[360px] flex-col gap-2 overflow-y-auto pr-1">
             {transacoes.map((t) => {
               const entrada = t.valor > 0;
               return (
-                <li key={t.id} className="flex items-center gap-3 rounded-[10px] bg-foreground/[0.05] px-3 py-2.5 font-secondary">
+                <li key={t.id} className="flex items-center gap-3 bg-foreground/[0.05] px-3 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] text-foreground">{t.tipo}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
+                    <p className="text-[16px] text-foreground">{t.tipo}</p>
+                    <p className="truncate text-[14px] text-muted-foreground">
                       {t.servico?.titulo ?? t.pedido?.rotulo ?? (t.tipo === "Bônus" ? "Créditos concedidos pelo SkillHub" : "Pedido removido")} ·{" "}
                       {new Date(t.createdAt).toLocaleDateString("pt-BR")}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={cn("text-[14px] font-semibold tabular-nums", entrada ? "text-success" : "text-danger")}>
+                    <p className={cn("text-[17px] tabular-nums", entrada ? "text-success" : "text-danger")}>
                       <span className="sr-only">{entrada ? "Entrada de " : "Saída de "}</span>
                       {entrada ? "+" : "−"}
                       {formatCredits(Math.abs(t.valor))}
                     </p>
-                    <p className="text-[11px] text-muted-foreground tabular-nums">saldo {formatCredits(t.saldoApos)}</p>
+                    <p className="text-[14px] text-muted-foreground tabular-nums">saldo {formatCredits(t.saldoApos)}</p>
                   </div>
                 </li>
               );
@@ -69,7 +69,7 @@ export function ExtratoDialog({ open, onOpenChange }: Props) {
                 type="button"
                 onClick={() => setSize(size + 1)}
                 disabled={isValidating}
-                className="rounded-[6px] px-3 py-2 text-[13px] text-accent-text transition-colors hover:bg-foreground/10 disabled:opacity-50"
+                className="bt bt-fraco"
               >
                 {isValidating ? "Carregando…" : "Carregar mais"}
               </button>

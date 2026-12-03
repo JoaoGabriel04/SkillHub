@@ -16,6 +16,7 @@ type ProfileDialogProps = {
   saving?: boolean;
   onSubmit?: () => void; // sem onSubmit: modal só com ações próprias (sem Cancelar/Salvar)
   submitLabel?: string;
+  folha?: boolean; // no celular, sobe do rodapé em vez de abrir no meio
 };
 
 // Casca dos modais de edição do Perfil (SKILLHUB_PAGINAS_DESIGN.md, Seção 4): Dialog do shadcn
@@ -31,7 +32,7 @@ type ProfileDialogProps = {
 //   cantos e nas bordas), e a comparação byte a byte acusaria. Pelo mesmo motivo a caixa não tem overflow-hidden: é
 //   a própria área, com os cantos de baixo arredondados, que recorta o conteúdo rolado;
 // - flex! (e não flex): o cn do projeto só junta classes, e o DialogContent do shadcn já traz "grid".
-export function ProfileDialog({ open, onOpenChange, title, description, children, error, saving, onSubmit, submitLabel = "Salvar" }: ProfileDialogProps) {
+export function ProfileDialog({ open, onOpenChange, title, description, children, error, saving, onSubmit, submitLabel = "Salvar", folha }: ProfileDialogProps) {
   // em estado (callback ref), e não useRef: o portal do Radix só monta o conteúdo na renderização seguinte,
   // e o efeito precisa rodar de novo quando os elementos aparecem
   const [area, setArea] = useState<HTMLDivElement | null>(null);
@@ -56,9 +57,14 @@ export function ProfileDialog({ open, onOpenChange, title, description, children
 
   return (
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-[420px] flex! flex-col gap-0 rounded-[24px] border border-glass-strong-border bg-glass-strong p-6 text-foreground ring-0 shadow-(--shadow-popover) backdrop-blur-[20px] sm:max-w-[420px]">
-        <DialogTitle className="shrink-0 pr-6 text-[19px] leading-tight font-bold text-foreground">{title}</DialogTitle>
-        <DialogDescription className="mt-1.5 shrink-0 font-secondary text-[13px] text-muted-foreground">{description}</DialogDescription>
+      <DialogContent
+        className={cn(
+          "cantos max-h-[calc(100dvh-2rem)] max-w-[420px] flex! flex-col gap-0 border border-(--linha-forte) bg-surface p-6 text-foreground ring-0 shadow-(--shadow-popover) sm:max-w-[420px]",
+          folha && "max-sm:top-auto! max-sm:bottom-0! max-sm:left-0! max-sm:w-full! max-sm:max-w-full! max-sm:translate-x-0! max-sm:translate-y-0! max-sm:max-h-[88dvh]!"
+        )}
+      >
+        <DialogTitle className="shrink-0 pr-6 font-jersey-25 text-[26px] leading-tight text-foreground">{title}</DialogTitle>
+        <DialogDescription className="mt-1.5 shrink-0 text-[16px] text-muted-foreground">{description}</DialogDescription>
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
           <div
@@ -66,32 +72,32 @@ export function ProfileDialog({ open, onOpenChange, title, description, children
             className={cn(
               "-mx-6 min-h-0 flex-1 pt-5 pb-6 pl-6",
               rola ? "rolagem-modal overflow-y-auto pr-[18px]" : "pr-6",
-              !onSubmit && "-mb-6 rounded-b-[23px]" // sem rodapé, a área chega ao fundo: os cantos de dentro da borda de 1px
+              !onSubmit && "-mb-6 " // sem rodapé, a área chega ao fundo: os cantos de dentro da borda de 1px
             )}
           >
             <div ref={setConteudo}>
               {children}
               {error && (
-                <p role="alert" className="mt-4 text-[13px] text-danger">
+                <p role="alert" className="mt-4 text-[16px] text-danger">
                   {error}
                 </p>
               )}
             </div>
           </div>
           {onSubmit && (
-            <div className="flex shrink-0 justify-end gap-3 text-[14px]">
+            <div className="flex shrink-0 justify-end gap-3 text-[17px]">
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
                 disabled={saving}
-                className="rounded-[6px] px-4 py-2 text-foreground-secondary transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-50"
+                className="bt bt-fraco"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center gap-2 rounded-[6px] bg-accent px-4 py-2 font-semibold text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
+                className="bt"
               >
                 {saving && <FontAwesomeIcon icon={faCircleNotch} spin />}
                 {submitLabel}
@@ -108,9 +114,9 @@ export function ProfileDialog({ open, onOpenChange, title, description, children
 export function DialogField({ label, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <label className={cn("block", className)}>
-      <span className="text-[12px] text-muted-foreground">{label}</span>
+      <span className="text-[15px] text-muted-foreground">{label}</span>
       <input
-        className="mt-1 w-full border-b border-field bg-transparent pb-2 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground"
+        className="mt-1 w-full border-b border-field bg-transparent pb-2 text-[18px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground"
         {...props}
       />
     </label>

@@ -51,22 +51,17 @@ export function FilterChip<T extends string>({ label, options, value, onChange }
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={toggle}
-        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <GlassCard
-          className={cn(
-            "flex h-[29px] items-center gap-[6px] rounded-full px-[10px] text-[15px] text-foreground-secondary transition-colors hover:text-foreground sm:h-[34px] sm:px-3 lg:h-9 lg:text-[16px]",
-            value && "border-accent/70 text-foreground"
-          )}
-        >
+        <span data-ativo={value ? "" : undefined} className="chip">
           {value ?? label}
           <FontAwesomeIcon icon={faChevronDown} className={cn("text-[11px] transition-transform", open && "rotate-180")} />
-        </GlassCard>
+        </span>
       </button>
       {pos &&
         createPortal(
           <div ref={menuRef} style={pos} className="fixed z-50">
-            <GlassCard variant="dark" role="listbox" aria-label={label} className="w-max min-w-[170px] rounded-[16px] p-1.5">
+            <GlassCard variant="dark" role="listbox" aria-label={label} className="w-max min-w-[170px] p-1.5">
               {options.map((option) => (
                 <button
                   key={option}
@@ -77,10 +72,10 @@ export function FilterChip<T extends string>({ label, options, value, onChange }
                     onChange(option === value ? null : option);
                     close();
                   }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left font-secondary text-[13px] text-foreground sm:text-[14px] transition-colors hover:bg-foreground/10"
+                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-[16px] text-foreground sm:text-[17px] transition-colors hover:bg-foreground/10"
                 >
                   {option}
-                  {option === value && <FontAwesomeIcon icon={faCheck} className="ml-auto text-[11px] text-accent-text" />}
+                  {option === value && <FontAwesomeIcon icon={faCheck} className="ml-auto text-[14px] text-accent-text" />}
                 </button>
               ))}
             </GlassCard>
