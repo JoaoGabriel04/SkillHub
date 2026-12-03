@@ -2505,6 +2505,30 @@ ok("painel (tela): outro perfil volta ao Início e não vê o item no menu", pCl
   (await pCl.getByRole("link", { name: "Painel da empresa" }).count()) === 0);
 await ctxCl.close();
 }
+// Painel de indicadores (Fase 22A). O backend do compose roda sem INDICADORES_EMAILS: ninguém tem acesso, e a tela mostra isso.
+// Os números do painel (mês, retenção, latência, renda, nota) saem do script, que chama o service com a lista de e-mails no processo dele.
+const indic = JSON.parse(execFileSync("docker", ["compose", "-f", COMPOSE_FILE, "exec", "-T", "-e", "INDICADORES_EMAILS= E2E.Indicadores@Example.com ,outro@example.com",
+  "backend", "npx", "tsx", "scripts/verificar-indicadores.ts"], { encoding: "utf8" }).trim().split("\n").at(-1));
+for (const r of indic) ok(r.nome, r.ok, r.info);
+ok("indicadores: o script conferiu os 18 casos", indic.length === 18, indic.length);
+
+const tokenIndic = await contaPerfil("indicadores", "900.000.020-01", "cliente");
+ok("indicadores: sem token dão 401 (painel e acesso)", (await chamar("GET", "/indicadores")).status === 401 && (await chamar("GET", "/indicadores/acesso")).status === 401);
+const acessoIndic = await chamar("GET", "/indicadores/acesso", tokenIndic);
+ok("indicadores: /acesso responde 200 com permitido false para quem não está na lista", acessoIndic.status === 200 && acessoIndic.corpo.permitido === false, JSON.stringify(acessoIndic.corpo));
+const painelIndic = await chamar("GET", "/indicadores", tokenIndic);
+ok("indicadores: o painel dá 403 para quem não está na lista, sem números na resposta", painelIndic.status === 403 && painelIndic.corpo.error === "Acesso restrito aos pesquisadores do projeto" &&
+  !("indicadores" in painelIndic.corpo), JSON.stringify(painelIndic.corpo));
+ok("indicadores: mês inválido dá 400", (await chamar("GET", "/indicadores?mes=2030-13", tokenIndic)).status === 400);
+const { c: ctxIndic, p: pIndic } = await contextoPed("e2e.candidaturas.indicadores@example.com", { viewport: { width: 1280, height: 800 } });
+await pIndic.goto(B + "/inicio"); await pIndic.getByRole("navigation", { name: "Navegação principal" }).waitFor({ timeout: 10000 });
+ok("indicadores (tela): sem acesso, a barra lateral não mostra o item Indicadores", (await pIndic.getByRole("link", { name: "Indicadores" }).count()) === 0);
+await pIndic.goto(B + "/indicadores");
+await pIndic.getByRole("heading", { name: "Acesso restrito" }).waitFor({ timeout: 10000 }).catch(() => {});
+ok("indicadores (tela): sem acesso, /indicadores mostra Acesso restrito e nenhum número", await pIndic.getByRole("heading", { name: "Acesso restrito" }).isVisible() &&
+  (await pIndic.getByRole("progressbar").count()) === 0);
+await ctxIndic.close();
+
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();
 

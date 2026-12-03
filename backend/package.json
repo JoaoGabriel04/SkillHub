@@ -18,7 +18,8 @@
     "skillmatch:grupo": "tsx scripts/skillmatch-grupo.ts",
     "check:skillmatch": "tsx scripts/verificar-skillmatch.ts",
     "check:impactscore": "tsx scripts/verificar-impactscore.ts",
-    "impactscore:metricas": "tsx scripts/impactscore-metricas.ts"
+    "impactscore:metricas": "tsx scripts/impactscore-metricas.ts",
+    "demo:dados": "tsx scripts/demo-dados.ts"
   },
   "keywords": [],
   "author": "",

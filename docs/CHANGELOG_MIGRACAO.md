@@ -37,6 +37,29 @@
 
 ---
 
+## Fase 22A: painel de indicadores
+
+**Data:** 2026-12-03
+**Status:** Trazida da branch `feat/painel-indicadores` para a `main` local, sem push
+
+### O que mudou
+
+- Rota `/indicadores` e API `/indicadores`: cadastros, transações, retenção, latência de contratação, renda e nota média por mês, com as metas da Seção 4 do PDF.
+- Acesso só para os e-mails em `INDICADORES_EMAILS` (não há papel de administrador). Sem a variável, ninguém vê.
+- Os motivos do que ainda não se mede foram atualizados (ImpactScore e SkillMatch já existem).
+- `npm run demo:dados` veio junto e **não foi rodado**.
+
+### Verificação
+
+- tsc, eslint, checks. E2E: 479 de 480; a falha é o aviso de LCP do Next numa imagem externa em `/produtos`, que já aparecia antes.
+
+### Pendências
+
+- Definir quem acessa (orientador) e, para usar agora, preencher `INDICADORES_EMAILS` em `backend/.env`.
+- Precisão do SkillMatch, média do ImpactScore e confiança ainda não aparecem no painel.
+
+---
+
 ## Fase 20B: painel da empresa
 
 **Data:** 2026-12-03

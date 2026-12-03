@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import useSWR from "swr";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCoins, faGear } from "@fortawesome/free-solid-svg-icons";
 import { LogOut } from "lucide-react";
@@ -11,6 +12,7 @@ import { ExtratoDialog } from "@/components/app/extrato-dialog";
 import { ContentCard } from "@/components/ui/content-card";
 import { useLogout } from "@/hooks/use-logout";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { getAcessoIndicadores } from "@/lib/indicadores";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { formatCredits, useCountUp } from "./credits-chip";
@@ -42,7 +44,10 @@ export function Sidebar() {
   const pathname = useNavPathname();
   const credits = useAuthStore((s) => s.user?.credits ?? 0);
   const ehEmpresa = useAuthStore((s) => s.user?.perfil === "Empresa");
-  const itens = ehEmpresa ? [...ITENS, NAV_ITENS.empresa] : ITENS;
+  // Fase 22A: o painel de indicadores só aparece para quem está na lista de acesso do servidor
+  const usuarioId = useAuthStore((s) => s.user?.id);
+  const { data: veIndicadores } = useSWR(usuarioId ? ["indicadores/acesso", usuarioId] : null, () => getAcessoIndicadores(), { revalidateOnFocus: false });
+  const itens = [...ITENS, ...(ehEmpresa ? [NAV_ITENS.empresa] : []), ...(veIndicadores ? [NAV_ITENS.indicadores] : [])];
   const shown = useCountUp(credits);
   const sair = useLogout();
   const [extrato, setExtrato] = useState(false);
@@ -74,7 +79,7 @@ export function Sidebar() {
         gsap.fromTo(ativo.querySelector("svg"), { scale: 0.6, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.5, ease: "back.out(3)" });
       }
     },
-    { scope: navRef, dependencies: [pathname] }
+    { scope: navRef, dependencies: [pathname, itens.length] }
   );
 
   return (

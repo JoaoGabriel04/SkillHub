@@ -13,6 +13,7 @@ import recomendacaoRouter from "./recomendacao.route.js";
 import habilidadeRouter from "./habilidade.route.js";
 import sugestaoRouter from "./sugestao.route.js";
 import empresaRouter from "./empresa.route.js";
+import indicadorRouter from "./indicador.route.js";
 
 const apiRouter = Router();
 
@@ -34,5 +35,6 @@ apiRouter.use("/recomendacoes", recomendacaoRouter);
 apiRouter.use("/habilidades", habilidadeRouter);
 apiRouter.use("/sugestoes", sugestaoRouter);
 apiRouter.use("/empresa", empresaRouter);
+apiRouter.use("/indicadores", indicadorRouter);
 
 export default apiRouter;
