@@ -36,7 +36,8 @@ function Cartao({ selo, servico, onAbrir, util, onUtil, onDescartar }: PropsCart
   return (
     <>
       <ContentCard className="flex w-[302px] flex-col gap-2 px-[11px] pt-[11px] pb-[12px] font-secondary sm:w-[340px] sm:p-4">
-        <p className="truncate text-[11px] text-accent-text sm:text-[12px]">{selo}</p>
+        {/* duas linhas: os motivos da sugestão precisam aparecer inteiros */}
+        <p className="line-clamp-2 text-[11px] leading-[1.35] text-accent-text sm:text-[12px]">{selo}</p>
         <div className="flex items-center gap-[10px]">
           <Avatar nome={servico.autor.fullName} src={servico.autor.urlPhoto} size={32} />
           <h3 className="min-w-0 truncate text-[14px] text-foreground sm:text-[16px]">{servico.titulo}</h3>
