@@ -37,6 +37,27 @@
 
 ---
 
+## Fase 19B: Início com dados reais
+
+**Data:** 2026-12-03
+**Status:** Commitada na `main` local, sem push
+
+### O que mudou
+
+- `GET /usuarios/colaboradores` (limit e cursor, mais recentes primeiro, sem ranking): só id, nome, foto, cidade, até 3 qualidades, média e total de avaliações. A conta da plataforma fica de fora.
+- Início: "Colaboradores Recentes" vem do banco, e o clique abre o resumo público com o ImpactScore; "Eventos" mostra os 3 próximos eventos da Comunidade, mais o "Guia essencial" (conteúdo fixo).
+- O mock saiu: `inicio/mock.ts` removido; `lib/mock/produtos.ts` virou `lib/destaques.ts` (destaques editoriais).
+
+### Testes
+
+- O Início passou a depender do banco: o E2E cria seis colaboradores e um evento antes da seção de desktop, e o número de pontos do carrossel passou a acompanhar o número de cartões.
+
+### Pendências
+
+- Colaboradores menores de idade podem aparecer (só nome, foto, cidade e qualidades): decidir com o orientador antes do piloto.
+
+---
+
 ## Fase 22 (parte): ImpactScore v1
 
 **Data:** 2026-12-03

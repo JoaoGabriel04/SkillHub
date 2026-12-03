@@ -11,6 +11,7 @@ const usuarioRouter = Router();
 
 usuarioRouter.use(authenticate);
 
+usuarioRouter.get("/colaboradores", usuarioController.colaboradores); // Fase 19B
 usuarioRouter.get("/:id/resumo", usuarioController.resumo);
 usuarioRouter.get("/:id/avaliacoes", avaliacaoController.doUsuario);
 // Fase 22: ImpactScore (Express 5 leva a rejeição ao tratador abaixo)

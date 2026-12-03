@@ -430,6 +430,12 @@ ok("tema: localStorage bloqueado cai no escuro, sem erro", bloqueado.html === "e
 const invalido = await semSessao(() => localStorage.setItem("skillhub-tema", "roxo"));
 ok("tema: valor inválido cai no escuro", invalido.html === "escuro");
 // 15d. Início no desktop (Fase 16.2, designs/New Início - Desktop.png): a 1440×900 cabe sem rolar
+// desde a 19B os colaboradores e os eventos vêm do banco: seis de teste e um evento
+{
+const psql = (q) => execFileSync("docker", ["compose", "-f", COMPOSE_FILE, "exec", "-T", "postgres", "psql", "-U", "skillhub", "-d", "skillhub", "-tAc", q], { encoding: "utf8" });
+psql(`insert into "User" (id, email, "fullName", perfil, "profileComplete", cidade) select gen_random_uuid(), 'e2e.inicio' || n || '@example.com', 'Inicio ' || n || ' E2E', 'Colaborador', true, 'São Paulo' from generate_series(1, 6) n`);
+psql(`insert into "Postagem" (id, tipo, titulo, conteudo, tags, "dataEvento", "autorId", "updatedAt") select gen_random_uuid(), 'EVENTO', 'Feira E2E', 'Evento do teste do Início', '{}', now() + interval '10 days', id, now() from "User" where email = 'e2e.inicio1@example.com'`);
+}
 await page.setViewportSize({ width: 1440, height: 900 });
 await page.goto(B + "/inicio"); await page.getByRole("heading", { name: "SkillHub" }).waitFor(); await page.waitForTimeout(800);
 const visiveis = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).length, sel);
@@ -438,7 +444,8 @@ ok("início desktop: sem rolagem horizontal", await semRolagemLateral());
 ok("início desktop: 6 colaboradores, 2 serviços e 2 produtos",
   (await page.locator("main ul [role=img]").evaluateAll((els) => els.filter((e) => e.getClientRects().length).length)) === 6 &&
   (await visiveis('[aria-label="Serviços"] > *')) === 2 && (await visiveis('[aria-label="Produtos"] > *')) === 2);
-ok("início desktop: eventos seguem em carrossel com dots", (await page.getByRole("button", { name: /Ir para o item/ }).count()) === 3);
+ok("início desktop: eventos seguem em carrossel com dots", (await page.getByRole("button", { name: /Ir para o item/ }).count()) >= 2 &&
+  (await page.getByRole("button", { name: /Ir para o item/ }).count()) === (await page.getByRole("region", { name: "Eventos" }).locator("article").count()));
 await page.getByRole("searchbox", { name: "Buscar no SkillHub" }).fill("design"); await page.keyboard.press("Enter");
 ok("início desktop: busca global avisa 'em breve'", ((await page.locator("[data-sonner-toast]").first().textContent({ timeout: 3000 }).catch(() => "")) ?? "").includes("A busca global"));
 await page.setViewportSize({ width: 1280, height: 800 });
@@ -2353,6 +2360,31 @@ await secao.getByText("Comportamental", { exact: true }).waitFor({ timeout: 1500
 ok("impactscore (tela): o Perfil mostra o número e as três partes", (await secao.getByText("Técnica", { exact: true }).count()) === 1 &&
   (await secao.getByText("Volume (3 concluídos)").count()) === 1);
 await ctxIs.close();
+}
+
+// Início real (Fase 19B): colaboradores e eventos do banco
+{
+const quem = await contaPerfil("inicio", "900.000.035-01", "cliente");
+const novo = await contaPerfil("iniciocolab", "900.000.035-02", "colaborador");
+const lista = await chamar("GET", "/usuarios/colaboradores?limit=3", quem);
+ok("colaboradores: sem token 401; o mais recente vem primeiro", (await chamar("GET", "/usuarios/colaboradores")).status === 401 && lista.status === 200 &&
+  lista.corpo.colaboradores[0].fullName === "Candidaturas iniciocolab E2E" && lista.corpo.colaboradores.length === 3 && !!lista.corpo.nextCursor);
+ok("colaboradores: só os campos públicos (nome, foto, cidade, qualidades, avaliações)", lista.corpo.colaboradores.every((c) =>
+  Object.keys(c).sort().join() === "avaliacoes,cidade,fullName,id,media,qualidades,urlPhoto"));
+const pagina2 = await chamar("GET", `/usuarios/colaboradores?limit=3&cursor=${lista.corpo.nextCursor}`, quem);
+ok("colaboradores: a página seguinte não repete, e Cliente não entra na lista", pagina2.status === 200 &&
+  !pagina2.corpo.colaboradores.some((c) => lista.corpo.colaboradores.some((d) => d.id === c.id)) &&
+  ![...lista.corpo.colaboradores, ...pagina2.corpo.colaboradores].some((c) => c.fullName === "Candidaturas inicio E2E"));
+const evento = await chamar("POST", "/postagens", novo, { tipo: "evento", titulo: "Mutirão 19B", conteudo: "Evento de teste", dataEvento: new Date(Date.now() + 86400000).toISOString().slice(0, 10), tags: [] });
+const { c: ctxI, p: pI } = await contextoPed("e2e.candidaturas.inicio@example.com");
+await pI.goto(B + "/inicio");
+await pI.getByRole("region", { name: "Eventos" }).getByText("Mutirão 19B").waitFor({ timeout: 15000 }).catch(() => {});
+ok("início (tela): mostra o evento publicado na Comunidade", evento.status === 201 && (await pI.getByRole("region", { name: "Eventos" }).getByText("Mutirão 19B").count()) === 1);
+await pI.getByRole("button", { name: "Ver Candidaturas iniciocolab E2E" }).click({ timeout: 10000 }).catch(() => {});
+const dialogo = pI.getByRole("dialog", { name: "Candidaturas iniciocolab E2E" });
+await dialogo.getByText("ImpactScore").waitFor({ timeout: 10000 }).catch(() => {});
+ok("início (tela): o colaborador abre o resumo público, como novo talento", (await dialogo.getByText("Novo talento").count()) >= 1);
+await ctxI.close();
 }
 
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));

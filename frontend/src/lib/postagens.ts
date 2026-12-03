@@ -38,3 +38,8 @@ export const getPostagens = (filtros: { busca?: string; tag?: TagComunidade | nu
 export const criarPostagem = (dados: NovaPostagem) => api.post<{ postagem: Postagem }>("/postagens", dados).then((r) => r.data.postagem);
 
 export const excluirPostagem = (id: string) => api.delete(`/postagens/${id}`);
+
+// Fase 19B: os próximos eventos, do mais perto para o mais distante
+export const chaveProximosEventos = "proximos-eventos" as const;
+export const getProximosEventos = () =>
+  api.get<PaginaPostagens>("/postagens", { params: { tipo: "evento", limit: 3 } }).then((r) => r.data.postagens);

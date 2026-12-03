@@ -17,7 +17,7 @@ import { SectionHeader } from "@/components/app/section-header";
 import { ContentCard } from "@/components/ui/content-card";
 import { CtaButton, ctaButtonClass } from "@/components/ui/cta-button";
 import { emBreve } from "@/lib/em-breve";
-import { getDestaques, type Destaque } from "@/lib/mock/produtos";
+import { getDestaques, type Destaque } from "@/lib/destaques";
 import { CHAVE_COMPRAS, CHAVE_VENDAS, getCompras, getVendas } from "@/lib/pedidos";
 import { CHAVE_MEUS_PRODUTOS, chaveProdutos, getMeusProdutos, getProdutos, type FiltrosProdutos } from "@/lib/produtos";
 import { cn } from "@/lib/utils";

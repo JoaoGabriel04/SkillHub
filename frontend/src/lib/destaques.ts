@@ -1,6 +1,4 @@
-// ⚠️ DADOS ESTÁTICOS: os banners de "Destaques" de /produtos (designs/New Produtos.png) são campanhas da
-// plataforma (guias), não produtos. Ficam aqui, estáticos, até a Fase 19. Os produtos vêm da API desde a
-// Fase 18A (lib/produtos.ts). Conferido na 18C: não sobrou nenhum produto de exemplo aqui, só os banners.
+// Destaques editoriais da plataforma (banners de guias): conteúdo fixo até haver um papel de administrador.
 
 // Banner do carrossel do topo (campanhas da plataforma)
 export type Destaque = {
@@ -11,11 +9,19 @@ export type Destaque = {
   cta: string;
 };
 
-export const DESTAQUES_MOCK: Destaque[] = [
+export const DESTAQUES: Destaque[] = [
   { id: "d1", chamada: "Guia completo:", titulo: "Como fazer venda de", realce: "cursos online", cta: "Download" },
   { id: "d2", chamada: "Guia essencial:", titulo: "Como montar o seu", realce: "portfólio online", cta: "Download" },
 ];
 
 export async function getDestaques(): Promise<Destaque[]> {
-  return Promise.resolve(DESTAQUES_MOCK);
+  return Promise.resolve(DESTAQUES);
 }
+
+// banner fixo do Início
+export const GUIA_ESSENCIAL = {
+  titulo: "Guia essencial",
+  descricao: "Como montar o seu portfólio online e conseguir os primeiros clientes na plataforma.",
+  cta: "Ver mais",
+  href: "/comunidade",
+};
