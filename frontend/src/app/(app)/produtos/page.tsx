@@ -117,14 +117,14 @@ export default function ProdutosPage() {
   const lista = filtrando ? resultados : porCategoria;
 
   const linhas = CATEGORIAS_PRODUTO.map((c, i) => ({ categoria: c, itens: porCategoria.data?.[i] ?? [] })).filter((linha) => linha.itens.length > 0);
-  // fotos sem lazy nas 2 primeiras linhas com cards (compras, vendas, Seus produtos e/ou categorias), até 6 por linha:
-  // é o que cabe na primeira tela (2 linhas no celular, até 6 cards a 1920px), e qualquer uma dessas fotos pode ser o LCP
+  // fotos sem lazy nas 3 primeiras linhas com cards (compras, vendas, Seus produtos e/ou categorias), até 6 por linha:
+  // é o que cabe na primeira tela (num celular alto a 3ª linha já aparece; até 6 cards a 1920px), e qualquer uma pode ser o LCP
   const linhasNaDobra = [
     ...(compras.data?.length ? ["Suas compras"] : []),
     ...(vende && vendas.data?.length ? ["Suas vendas"] : []),
     ...(vende && meus.data?.length ? ["Seus produtos"] : []),
     ...linhas.map((l) => l.categoria),
-  ].slice(0, 2);
+  ].slice(0, 3);
   const naDobra = (linha: string, i: number) => linhasNaDobra.includes(linha) && i < 6;
 
   return (

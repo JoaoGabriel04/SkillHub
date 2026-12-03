@@ -37,6 +37,14 @@
 
 ---
 
+## Ajuste: fotos da primeira tela em Produtos
+
+**Data:** 2026-12-03
+
+- Num celular alto (440 x 956), a terceira linha de produtos já aparece, mas carregava com `lazy`: o Next avisava que a maior imagem estava adiada, e o teste "console sem avisos" falhava. Agora as três primeiras linhas carregam sem `lazy`.
+
+---
+
 ## Fase 22A: painel de indicadores
 
 **Data:** 2026-12-03
