@@ -9,6 +9,20 @@
 
 ---
 
+## Cadastro de Empresa liberado na tela
+
+**Data:** 2026-12-03
+**Status:** Na `main`
+
+- O card "Empresa" do cadastro deixou de ser "Em produção": qualquer pessoa cria uma conta de Empresa pela tela e chega ao painel da empresa. Isto substitui as notas anteriores que diziam o contrário.
+- O `ProfileCard` perdeu o estado desabilitado e a faixa, que não tinham outro uso.
+
+### Verificação
+
+- E2E: 481 de 481, com o cadastro de Empresa pela tela.
+
+---
+
 ## Fases 21C a 21F: SkillMatch v1 nos dois lados
 
 **Data:** 2026-12-03

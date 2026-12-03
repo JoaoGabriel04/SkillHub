@@ -17,11 +17,9 @@ type ProfileCardProps = {
   icon: IconDefinition;
   selected: boolean;
   onSelect: () => void;
-  disabled?: boolean;
-  ribbon?: string; // faixa diagonal no canto (ex.: "Em produção")
 };
 
-export function ProfileCard({ label, icon, selected, onSelect, disabled = false, ribbon }: ProfileCardProps) {
+export function ProfileCard({ label, icon, selected, onSelect }: ProfileCardProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const wasSelected = useRef(selected);
 
@@ -43,7 +41,7 @@ export function ProfileCard({ label, icon, selected, onSelect, disabled = false,
   // inclinação 3D: o card "olha" pro ponteiro
   const { contextSafe } = useGSAP({ scope: ref });
   const onPointerMove = contextSafe((e: React.PointerEvent<HTMLButtonElement>) => {
-    if (disabled || e.pointerType !== "mouse" || prefersReducedMotion()) return;
+    if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
     const r = e.currentTarget.getBoundingClientRect();
     gsap.to(e.currentTarget, {
       rotationY: ((e.clientX - r.left) / r.width - 0.5) * 22,
@@ -66,30 +64,17 @@ export function ProfileCard({ label, icon, selected, onSelect, disabled = false,
       type="button"
       role="radio"
       aria-checked={selected}
-      aria-disabled={disabled}
-      disabled={disabled}
       onClick={onSelect}
       className={cn(
         "relative flex h-[200px] w-full max-w-[175px] flex-col items-center overflow-hidden rounded-[4px] bg-background transition-colors md:h-[260px] md:max-w-[230px]",
-        disabled
-          ? "cursor-not-allowed border-2 border-glass-border"
-          : selected
-            ? "border-2 border-accent"
-            : "border-2 border-foreground"
+        selected ? "border-2 border-accent" : "border-2 border-foreground"
       )}
     >
-      {ribbon && (
-        <span data-ribbon className="absolute top-[26px] -right-[42px] z-10 w-[170px] rotate-45 bg-accent py-[3px] text-center font-jersey-15 text-[14px] text-accent-foreground shadow-(--shadow-check) md:top-[30px] md:-right-[40px] md:text-[16px]">
-          {ribbon}
-        </span>
-      )}
-
       <span
         data-check
         className={cn(
           "absolute top-[5px] right-[5px] flex size-5 items-center justify-center rounded-full border-2 md:top-2 md:right-2 md:size-6",
-          selected ? "border-accent bg-accent text-accent-foreground" : "border-foreground",
-          disabled && "hidden"
+          selected ? "border-accent bg-accent text-accent-foreground" : "border-foreground"
         )}
       >
         {selected && <FontAwesomeIcon icon={faCheck} className="text-[11px] md:text-[13px]" />}
@@ -98,8 +83,7 @@ export function ProfileCard({ label, icon, selected, onSelect, disabled = false,
       <span
         className={cn(
           "relative mt-[46px] flex size-[77px] items-center justify-center rounded-full border-2 md:mt-[58px] md:size-[100px]",
-          selected ? "border-accent bg-accent text-accent-foreground" : "border-foreground text-foreground",
-          disabled && "opacity-35"
+          selected ? "border-accent bg-accent text-accent-foreground" : "border-foreground text-foreground"
         )}
       >
         <span data-pulse aria-hidden className="invisible absolute -inset-[2px] rounded-full border-2 border-accent" />
@@ -110,8 +94,7 @@ export function ProfileCard({ label, icon, selected, onSelect, disabled = false,
 
       <span className={cn(
           "mt-[25px] font-jersey-15 text-[17px] md:mt-[30px] md:text-[21px]",
-          selected ? "text-accent-text" : "text-foreground",
-          disabled && "opacity-35"
+          selected ? "text-accent-text" : "text-foreground"
         )}>
         {label}
       </span>

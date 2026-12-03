@@ -156,12 +156,26 @@ await page.getByRole("button", { name: "Entrar", exact: true }).click(); await p
 ck = (await ctx.cookies()).find((c) => c.name === "refresh_token");
 ok("login com 'lembre de mim' → cookie de 7 dias", ck && ck.expires > Date.now() / 1000 + 6 * 86400, `expires em ${ck ? ((ck.expires - Date.now() / 1000) / 86400).toFixed(1) : "?"} dias`);
 await sair(); await page.waitForURL("**/login");
-// 9. Empresa desabilitada ("Em produção")
+// 9. cadastro de Empresa pela tela
 await page.goto(B + "/cadastro"); const emp = page.getByRole("radio", { name: /Empresa/ });
-ok("card Empresa desabilitado", await emp.isDisabled());
-ok("faixa 'Em produção' visível", await page.getByText("Em produção").isVisible());
-await emp.click({ force: true });
-ok("clicar na Empresa não seleciona", (await emp.getAttribute("aria-checked")) === "false" && (await page.getByRole("button", { name: "Continuar" }).isDisabled()));
+ok("card Empresa habilitado, sem faixa", (await emp.isEnabled()) && (await page.getByText("Em produção").count()) === 0);
+await emp.click();
+ok("card Empresa marcado", (await emp.getAttribute("aria-checked")) === "true");
+await page.getByRole("button", { name: "Continuar" }).click();
+await page.getByPlaceholder("Razão social ou nome fantasia").fill("Empresa Tela E2E");
+await page.getByPlaceholder("CNPJ").fill("55666777000188");
+await page.getByPlaceholder("Telefone").fill("11987654321"); await page.getByPlaceholder("CEP").fill("01310100");
+await page.getByPlaceholder("Rua").fill("Rua Teste"); await page.getByLabel("Número").fill("100"); await page.getByPlaceholder("Bairro").fill("Centro"); await page.getByPlaceholder("Cidade").fill("São Paulo"); await page.locator("select").last().selectOption("SP");
+await page.getByPlaceholder("Email", { exact: true }).fill("e2e.empresa.tela@example.com"); await page.getByPlaceholder("Confirmar email").fill("e2e.empresa.tela@example.com");
+await page.getByPlaceholder("Senha", { exact: true }).fill("senha123"); await page.getByPlaceholder("Confirmar senha").fill("senha123");
+await page.getByRole("button", { name: "Criar conta" }).click();
+await page.waitForURL("**/inicio", { timeout: 8000 }).catch(() => {});
+ok("cadastro Empresa → /inicio", page.url().endsWith("/inicio"), page.url() + " " + (await alertText()));
+await transicaoParada();
+await page.goto(B + "/empresa");
+await page.getByRole("heading", { name: /empresa/i }).first().waitFor({ timeout: 8000 }).catch(() => {});
+ok("Empresa recém-cadastrada abre o painel", page.url().endsWith("/empresa") && (await page.getByRole("heading", { name: /empresa/i }).count()) > 0, page.url());
+await page.goto(B + "/inicio"); await sair(); await page.waitForURL("**/login", { timeout: 5000 }).catch(() => {}); await transicaoParada();
 // 10. CPF duplicado vindo do backend
 await page.goto(B + "/cadastro"); await page.getByRole("radio", { name: "Colaborador" }).click(); await page.getByRole("button", { name: "Continuar" }).click();
 await page.getByPlaceholder("Nome completo").fill("Outro Teste"); await page.getByPlaceholder("CPF").fill("11122233344");

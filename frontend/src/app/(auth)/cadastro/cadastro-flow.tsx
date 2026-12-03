@@ -28,11 +28,10 @@ import {
 import { useAuthStore } from "@/stores/auth-store";
 import type { Perfil, User } from "@/types/user";
 
-// Empresa: backend pronto (/auth/register/empresa), mas o perfil ainda não está liberado no produto
-const PERFIS: { value: Perfil; icon: IconDefinition; emProducao?: boolean }[] = [
+const PERFIS: { value: Perfil; icon: IconDefinition }[] = [
   { value: "Cliente", icon: faUsers },
   { value: "Colaborador", icon: faBriefcase },
-  { value: "Empresa", icon: faBuilding, emProducao: true },
+  { value: "Empresa", icon: faBuilding },
 ];
 
 const REGISTER_ROUTE: Record<Perfil, string> = {
@@ -151,12 +150,11 @@ export function CadastroFlow({ completar }: { completar: boolean }) {
           },
           "<0.3"
         )
-          .from("[data-ribbon]", { autoAlpha: 0, xPercent: 60, duration: 0.5, ease: "back.out(2)" }, "-=0.4")
           .fromTo(
             "[data-cta]",
             { clipPath: "inset(0% 50% 0% 50%)" },
             { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power4.inOut", clearProps: "clipPath" },
-            "<0.1"
+            "-=0.4"
           )
           .from("[data-footer]", { autoAlpha: 0, y: 14, duration: 0.6 }, "<0.3");
       } else {
@@ -289,7 +287,7 @@ export function CadastroFlow({ completar }: { completar: boolean }) {
           aria-label="Perfil"
           className="mt-[118px] grid w-full max-w-[361px] grid-cols-2 gap-[11px] md:mt-16 md:max-w-[730px] md:grid-cols-3 md:gap-5"
         >
-          {PERFIS.map(({ value, icon, emProducao }) => (
+          {PERFIS.map(({ value, icon }) => (
             <div
               key={value}
               className={cn("flex justify-center", value === "Empresa" && "col-span-2 md:col-span-1")}
@@ -299,8 +297,6 @@ export function CadastroFlow({ completar }: { completar: boolean }) {
                 icon={icon}
                 selected={perfil === value}
                 onSelect={() => setPerfil(value)}
-                disabled={emProducao}
-                ribbon={emProducao ? "Em produção" : undefined}
               />
             </div>
           ))}
