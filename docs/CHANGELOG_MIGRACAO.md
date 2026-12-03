@@ -9,6 +9,24 @@
 
 ---
 
+## Login social só com e-mail confirmado
+
+**Data:** 2026-12-03
+**Status:** Commitada na `main` local
+
+- **Falha corrigida:** o login com Google ou Discord encontrava a conta pelo e-mail sem conferir se o provedor o tinha confirmado. Quem criasse uma conta no provedor com o e-mail de outra pessoa, sem confirmar, entraria na conta dela.
+- Agora, sem `verified_email` (Google) ou `verified` (Discord), o login é recusado, e a tela de login diz para confirmar o e-mail no provedor.
+- Nada mudou na união das contas: o mesmo e-mail confirmado continua na mesma conta, com nome e foto preservados.
+- **Continua em aberto:** o cadastro por e-mail e senha não confirma o e-mail.
+- **Contas vinculadas antes:** o sistema não guarda como o vínculo foi feito.
+
+### Verificação
+
+- `scripts/verificar-oauth.ts` (10 casos, com Google e Discord simulados). Antes da correção, 6 falhavam.
+- E2E: 493 de 493. Sem teste com login real no Google ou no Discord.
+
+---
+
 ## Cadastro de Empresa liberado na tela
 
 **Data:** 2026-12-03

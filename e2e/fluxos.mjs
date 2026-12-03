@@ -191,6 +191,13 @@ await page.goto(B + "/auth/callback?error=discord_falhou"); await page.waitForUR
 // a mensagem entra "decodificando" (ScrambleText); espera o texto final
 await page.locator("[role=alert]", { hasText: "Discord" }).waitFor({ timeout: 3000 }).catch(() => {});
 ok("callback com erro → /login com aviso", (await alertText()).includes("Discord"), page.url());
+await page.goto(B + "/auth/callback?error=email_nao_verificado"); await page.waitForURL("**/login**", { timeout: 5000 }).catch(() => {});
+await page.locator("[role=alert]", { hasText: "Confirme o seu e-mail" }).waitFor({ timeout: 3000 }).catch(() => {});
+ok("e-mail não confirmado no provedor → /login explica o que fazer", (await alertText()).includes("Confirme o seu e-mail"), await alertText());
+// o login social em si, com Google e Discord simulados no processo do script
+const oauth = JSON.parse(execFileSync("docker", ["compose", "-f", COMPOSE_FILE, "exec", "-T", "backend", "npx", "tsx", "scripts/verificar-oauth.ts"], { encoding: "utf8" }).trim().split("\n").at(-1));
+for (const r of oauth) ok(r.nome, r.ok, r.info);
+ok("oauth: o script conferiu os 10 casos", oauth.length === 10, oauth.length);
 // 12. retorno de OAuth de conta nova → completar perfil como Colaborador
 // o backend grava o refresh_token antes de redirecionar para o callback do front
 await ctx.addCookies([{ name: "refresh_token", value: OAUTH_REFRESH, url: API, httpOnly: true }]);

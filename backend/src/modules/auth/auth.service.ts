@@ -25,6 +25,8 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 
 // login social com o e-mail da conta da plataforma: não vincula nem cria (o e-mail já é dela)
 const contaIndisponivel = () => new AppError("Este e-mail não pode ser usado para entrar", 403);
+// a conta é encontrada pelo e-mail: só vale o que o provedor diz ter confirmado, senão qualquer pessoa entra na conta alheia
+const emailNaoConfirmado = () => new AppError("O provedor não confirmou este e-mail", 403, { code: "email_nao_verificado" });
 
 // remember = false → cookie de sessão (some ao fechar o navegador)
 function issueTokens(userId: string, remember = true) {
@@ -191,6 +193,7 @@ async function exchangeGoogleCode(code: string) {
   });
   const profile: any = await profileRes.json();
   if (!profile.email) throw new AppError("Google não forneceu email", 400);
+  if (profile.verified_email !== true) throw emailNaoConfirmado();
   return { providerId: profile.id as string, email: profile.email.toLowerCase(), name: profile.name as string };
 }
 
@@ -231,6 +234,7 @@ async function exchangeDiscordCode(code: string) {
   });
   const profile: any = await profileRes.json();
   if (!profile.email) throw new AppError("Discord não forneceu email", 400);
+  if (profile.verified !== true) throw emailNaoConfirmado();
   return { providerId: profile.id as string, email: profile.email.toLowerCase(), name: profile.username as string };
 }
 

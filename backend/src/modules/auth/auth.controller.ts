@@ -60,6 +60,10 @@ function redirectWithToken(res: Response, accessToken: string, refreshToken: str
   res.redirect(`${CLIENT_URL}/auth/callback?token=${accessToken}${setup}`);
 }
 
+// a tela precisa saber quando a saída é confirmar o e-mail no provedor, e não tentar de novo
+const codigoDoErro = (err: unknown, padrao: string) =>
+  err instanceof AppError && err.extra?.code === "email_nao_verificado" ? "email_nao_verificado" : padrao;
+
 const authController = {
   registerCliente: async (req: Request, res: Response) => {
     try {
@@ -169,7 +173,7 @@ const authController = {
       redirectWithToken(res, accessToken, refreshToken, user.profileComplete);
     } catch (err) {
       console.error("[auth] google callback", err);
-      res.redirect(`${CLIENT_URL}/auth/callback?error=google_falhou`);
+      res.redirect(`${CLIENT_URL}/auth/callback?error=${codigoDoErro(err, "google_falhou")}`);
     }
   },
 
@@ -190,7 +194,7 @@ const authController = {
       redirectWithToken(res, accessToken, refreshToken, user.profileComplete);
     } catch (err) {
       console.error("[auth] discord callback", err);
-      res.redirect(`${CLIENT_URL}/auth/callback?error=discord_falhou`);
+      res.redirect(`${CLIENT_URL}/auth/callback?error=${codigoDoErro(err, "discord_falhou")}`);
     }
   },
 };
