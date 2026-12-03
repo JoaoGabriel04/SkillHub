@@ -54,6 +54,7 @@ model User {
   vendas               PedidoProduto[] @relation("Vendas")
   preferencia          PreferenciaUsuario?
   recomendacoes        Recomendacao[]
+  habilidades          PerfilHabilidade[] // Fase 21A
 }
 
 // Registro do SkillMatch (Fase 21B, PLANO_21B): o que foi entregue a cada pessoa e o que ela fez, com o momento de cada
@@ -129,6 +130,7 @@ model Servico {
   remuneracao   Int?             // em créditos; null = "a combinar"
   prazo         DateTime?        // null = sem prazo
   recomendacoes Recomendacao[]   // Fase 21B
+  habilidades   PedidoHabilidade[] // Fase 21A
   status        StatusServico    @default(ABERTO)
   autorId       String
   autor         User             @relation("ServicosPublicados", fields: [autorId], references: [id], onDelete: Cascade)
@@ -352,4 +354,58 @@ model ItemPedido {
 
   @@index([pedidoId])
   @@index([produtoId])
+}
+
+// Catálogo padronizado de habilidades (Fase 21A, PLANO_21A). Carregado por "npm run habilidades:carregar".
+// Nomes diferentes de "UsuarioHabilidade"/"ServicoHabilidade": o banco de desenvolvimento tem tabelas vazias com esses
+// nomes, de uma migration descartada.
+enum TipoHabilidade {
+  TECNICA
+  COMPORTAMENTAL
+}
+
+model Habilidade {
+  id        String              @id @default(uuid())
+  nome      String              @unique // nome canônico
+  tipo      TipoHabilidade
+  categoria CategoriaServico?   // null nas comportamentais
+  area      String              // especialidade dentro da categoria
+  ativa     Boolean             @default(true) // desativar não apaga o histórico
+  sinonimos HabilidadeSinonimo[]
+  perfis    PerfilHabilidade[]
+  pedidos   PedidoHabilidade[]
+
+  @@index([ativa, categoria])
+}
+
+model HabilidadeSinonimo {
+  id           String     @id @default(uuid())
+  habilidadeId String
+  habilidade   Habilidade @relation(fields: [habilidadeId], references: [id], onDelete: Cascade)
+  termo        String     @unique
+}
+
+model PerfilHabilidade {
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habilidadeId String
+  habilidade   Habilidade @relation(fields: [habilidadeId], references: [id], onDelete: Cascade)
+  nivel        Int        // 1 Iniciante, 2 Intermediário, 3 Avançado, 4 Especialista
+  anos         Int?
+  verificacao  String     @default("AUTODECLARADA")
+
+  @@id([userId, habilidadeId])
+  @@index([habilidadeId])
+}
+
+model PedidoHabilidade {
+  servicoId    String
+  servico      Servico    @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+  habilidadeId String
+  habilidade   Habilidade @relation(fields: [habilidadeId], references: [id], onDelete: Cascade)
+  obrigatoria  Boolean    @default(false)
+  nivelMinimo  Int?
+
+  @@id([servicoId, habilidadeId])
+  @@index([habilidadeId])
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ROTULOS_CATEGORIA } from "./categoria.map.js";
+import { habilidadesDoPedido } from "../habilidade/habilidade.schema.js";
 
 const campos = {
   titulo: z.string().trim().min(3, "O título precisa ter ao menos 3 caracteres").max(80, "O título pode ter no máximo 80 caracteres"),
@@ -22,9 +23,11 @@ export const criarServicoSchema = z.object({
   ...campos,
   remuneracao: campos.remuneracao.optional().default(null),
   prazo: campos.prazo.optional().default(null),
+  habilidades: habilidadesDoPedido.optional().default([]),
 });
 
-export const atualizarServicoSchema = z.object(campos).partial();
+// sem "habilidades" na edição, as que o pedido tem continuam
+export const atualizarServicoSchema = z.object({ ...campos, habilidades: habilidadesDoPedido }).partial();
 
 export const listarServicosSchema = z.object({
   categoria: z.enum(ROTULOS_CATEGORIA, { message: "Categoria inválida" }).optional(),

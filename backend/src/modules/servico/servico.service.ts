@@ -1,5 +1,6 @@
 import { AppError } from "../../utils/AppError.js";
 import creditoService from "../credito/credito.service.js";
+import habilidadeService from "../habilidade/habilidade.service.js";
 import { toAutorResumo } from "../../utils/autorResumo.js";
 import { categoriaDoRotulo, ROTULO_CATEGORIA } from "./categoria.map.js";
 import servicoRepository, { type ServicoComAutor } from "./servico.repository.js";
@@ -28,6 +29,13 @@ export function toServicoResposta(s: ServicoComAutor) {
     aceitoEm: s.aceitoEm?.toISOString() ?? null,
     concluidoEm: s.concluidoEm?.toISOString() ?? null,
     createdAt: s.createdAt.toISOString(),
+    habilidades: s.habilidades.map((h) => ({
+      id: h.habilidadeId,
+      nome: h.habilidade.nome,
+      tipo: h.habilidade.tipo,
+      obrigatoria: h.obrigatoria,
+      nivelMinimo: h.nivelMinimo,
+    })),
   };
 }
 
@@ -73,15 +81,27 @@ const servicoService = {
     // conta que não existe mais: 401, como no módulo user (o front encerra a sessão)
     if (!perfil) throw new AppError("Usuário não encontrado", 401);
     if (!perfil.profileComplete) throw new AppError("Complete seu perfil para publicar um pedido", 403);
-    const criado = await servicoRepository.criar({ ...dados, categoria: categoriaDoRotulo(dados.categoria), autorId: usuarioId });
+    const { habilidades, ...campos } = dados;
+    await habilidadeService.conferirDoPedido(habilidades);
+    const criado = await servicoRepository.criar({
+      ...campos,
+      categoria: categoriaDoRotulo(campos.categoria),
+      autorId: usuarioId,
+      habilidades: { create: habilidades },
+    });
     return toServicoResposta(criado);
   },
 
   atualizar: async (id: string, usuarioId: string, dados: AtualizarServicoInput) => {
     const servico = await servicoDoAutor(id, usuarioId);
     if (servico.status !== "ABERTO") throw new AppError("Só dá para editar um pedido aberto", 409);
-    const { categoria, ...resto } = dados;
-    const atualizado = await servicoRepository.atualizar(id, { ...resto, ...(categoria && { categoria: categoriaDoRotulo(categoria) }) });
+    const { categoria, habilidades, ...resto } = dados;
+    if (habilidades) await habilidadeService.conferirDoPedido(habilidades);
+    const atualizado = await servicoRepository.atualizar(id, {
+      ...resto,
+      ...(categoria && { categoria: categoriaDoRotulo(categoria) }),
+      ...(habilidades && { habilidades: { deleteMany: {}, create: habilidades } }),
+    });
     return toServicoResposta(atualizado);
   },
 

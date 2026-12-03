@@ -10,6 +10,7 @@ import pedidoRouter from "./pedido.route.js";
 import postagemRouter from "./postagem.route.js";
 import preferenciaRouter from "./preferencia.route.js";
 import recomendacaoRouter from "./recomendacao.route.js";
+import habilidadeRouter from "./habilidade.route.js";
 
 const apiRouter = Router();
 
@@ -28,5 +29,6 @@ apiRouter.use("/pedidos", pedidoRouter);
 apiRouter.use("/postagens", postagemRouter);
 apiRouter.use("/preferencias", preferenciaRouter);
 apiRouter.use("/recomendacoes", recomendacaoRouter);
+apiRouter.use("/habilidades", habilidadeRouter);
 
 export default apiRouter;

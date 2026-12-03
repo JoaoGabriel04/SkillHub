@@ -204,7 +204,7 @@ const qualidades = page.locator("section", { has: page.getByRole("heading", { na
 await page.getByRole("link", { name: "Perfil" }).last().click(); await page.waitForURL("**/perfil");
 await page.locator("h1").waitFor();
 ok("perfil mostra nome e tipo de conta", (await page.textContent("h1")) === "Usuario OAuth E2E" && (await page.getByText("Colaborador", { exact: true }).isVisible()));
-ok("Colaborador vê Qualidades e Currículo", (await page.locator("main h2").allTextContents()).join(",") === "Experiências Profissionais,Qualidades,Currículo");
+ok("Colaborador vê Qualidades e Currículo", (await page.locator("main h2").allTextContents()).join(",") === "Experiências Profissionais,Habilidades,Qualidades,Currículo");
 ok("qualidades do cadastro listadas", (await qualidades.allTextContents()).join(",") === "Designer,Técnico", (await qualidades.allTextContents()).join(","));
 
 // nome (modal de dados pessoais)
@@ -2205,6 +2205,58 @@ sql(`delete from "Servico" where id = '${sDescartar}'`);
 ok("recomendações: apagar o pedido mantém a linha sem o id dele", sql(`select count(*) from "Recomendacao" where "userId" = '${idR}' and "servicoId" is null`) === "1");
 const saiuR2 = await chamar("DELETE", "/user", colabR2, { password: "senha123" });
 ok("recomendações: excluir a conta apaga as linhas dela", totalR2 > 0 && saiuR2.status === 204 && sql(`select count(*) from "Recomendacao" where "userId" = '${idR2}'`) === "0");
+}
+
+// SkillMatch, Fase 21A: catálogo padronizado de habilidades no perfil e no pedido
+{
+const colabH = await contaPerfil("hab", "900.000.032-01", "colaborador");
+const clienteH = await contaPerfil("habcliente", "900.000.032-02", "cliente");
+const cat = await chamar("GET", "/habilidades", colabH);
+const por = (nome) => cat.corpo.habilidades.find((h) => h.nome === nome);
+const tecnicas = cat.corpo.habilidades.filter((h) => h.tipo === "TECNICA");
+const comportamental = cat.corpo.habilidades.find((h) => h.tipo === "COMPORTAMENTAL");
+ok("habilidades: sem token 401; o catálogo tem técnicas das 4 categorias e comportamentais", (await chamar("GET", "/habilidades")).status === 401 &&
+  cat.status === 200 && cat.corpo.habilidades.length >= 200 && new Set(tecnicas.map((h) => h.categoria)).size === 4 && !!comportamental);
+const porSinonimo = await chamar("GET", "/habilidades?q=JS", colabH);
+ok("habilidades: a busca acha pelo sinônimo (JS é JavaScript)", porSinonimo.corpo.habilidades.some((h) => h.nome === "JavaScript"));
+const salvar = (token, habilidades) => chamar("PUT", "/user/habilidades", token, { habilidades });
+const a = tecnicas[0], b = tecnicas[1];
+const salvo = await salvar(colabH, [{ habilidadeId: a.id, nivel: 3, anos: 2 }, { habilidadeId: comportamental.id, nivel: 2 }]);
+const lidas = (await chamar("GET", "/user/habilidades", colabH)).corpo.habilidades;
+ok("habilidades: o colaborador grava com nível e anos, como autodeclarada", salvo.status === 200 && lidas.length === 2 &&
+  lidas.find((h) => h.id === a.id).nivel === 3 && lidas.find((h) => h.id === a.id).anos === 2 && lidas.every((h) => h.verificacao === "AUTODECLARADA"));
+ok("habilidades: sem nível, repetida, fora do catálogo ou mais de 20: 400; Cliente: 403",
+  (await salvar(colabH, [{ habilidadeId: a.id }])).status === 400 &&
+  (await salvar(colabH, [{ habilidadeId: a.id, nivel: 1 }, { habilidadeId: a.id, nivel: 2 }])).status === 400 &&
+  (await salvar(colabH, [{ habilidadeId: "00000000-0000-4000-8000-000000000000", nivel: 1 }])).status === 400 &&
+  (await salvar(colabH, tecnicas.slice(0, 21).map((h) => ({ habilidadeId: h.id, nivel: 1 })))).status === 400 &&
+  (await salvar(clienteH, [])).status === 403);
+const publicar = (habilidades) => chamar("POST", "/servicos", clienteH, { titulo: "Hab: pedido", descricao: "Pedido do teste de habilidades",
+  categoria: "Tecnologia", remuneracao: null, prazo: null, habilidades });
+const com = await publicar([{ habilidadeId: b.id, obrigatoria: false }, { habilidadeId: a.id, obrigatoria: true, nivelMinimo: 2 }]);
+ok("habilidades no pedido: grava, com a obrigatória primeiro e o nível mínimo", com.status === 201 && com.corpo.servico.habilidades.length === 2 &&
+  com.corpo.servico.habilidades[0].id === a.id && com.corpo.servico.habilidades[0].obrigatoria === true && com.corpo.servico.habilidades[0].nivelMinimo === 2);
+ok("habilidades no pedido: mais de 8 ou comportamental obrigatória: 400",
+  (await publicar(tecnicas.slice(0, 9).map((h) => ({ habilidadeId: h.id })))).status === 400 &&
+  (await publicar([{ habilidadeId: comportamental.id, obrigatoria: true }])).status === 400);
+const idS = com.corpo.servico.id;
+const semMudar = await chamar("PATCH", `/servicos/${idS}`, clienteH, { titulo: "Hab: pedido editado" });
+const trocada = await chamar("PATCH", `/servicos/${idS}`, clienteH, { habilidades: [{ habilidadeId: b.id }] });
+ok("habilidades no pedido: editar sem o campo mantém; com o campo, troca", semMudar.corpo.servico.habilidades.length === 2 &&
+  trocada.corpo.servico.habilidades.length === 1 && trocada.corpo.servico.habilidades[0].id === b.id);
+ok("habilidades no pedido: publicar sem habilidades continua valendo", (await publicar(undefined)).corpo.servico.habilidades.length === 0);
+// tela
+const { c: ctxH, p: pH } = await contextoPed("e2e.candidaturas.hab@example.com");
+await pH.goto(B + "/perfil");
+await pH.getByRole("button", { name: "Editar habilidades" }).click();
+await pH.getByLabel("Adicionar habilidade").fill("JS");
+await pH.getByRole("button", { name: "JavaScript", exact: true }).click();
+await pH.getByLabel("Nível em JavaScript").selectOption("2");
+await pH.getByRole("button", { name: "Salvar" }).click();
+await pH.getByText("Habilidades salvas").waitFor({ timeout: 10000 }).catch(() => {});
+const naTela = (await chamar("GET", "/user/habilidades", colabH)).corpo.habilidades;
+ok("habilidades (tela): escolher pelo sinônimo no Perfil e salvar com o nível", naTela.length === 3 && naTela.some((h) => h.nome === "JavaScript" && h.nivel === 2), JSON.stringify(naTela.map((h) => h.nome)));
+await ctxH.close();
 }
 
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));

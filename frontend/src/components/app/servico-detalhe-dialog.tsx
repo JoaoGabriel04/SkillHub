@@ -21,6 +21,7 @@ import {
   retirarCandidatura,
 } from "@/lib/candidaturas";
 import { atualizarUsuario } from "@/lib/creditos";
+import { rotuloNivel } from "@/lib/habilidades";
 import { cancelarServico, chaveServico, concluirServico, getServico, revalidarServicos } from "@/lib/servicos";
 import { cn } from "@/lib/utils";
 import { fieldErrors } from "@/lib/validation/auth";
@@ -128,6 +129,17 @@ export function ServicoDetalheDialog({ servico: inicial, open, onOpenChange, onE
         <Info rotulo="Remuneração">{creditos(servico.valorCombinado, "A combinar")}</Info>
         <Info rotulo="Prazo">{data(servico.prazo)}</Info>
       </dl>
+      {!!servico.habilidades?.length && (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Habilidades do pedido">
+          {servico.habilidades.map((h) => (
+            <li key={h.id} className="rounded-full bg-foreground/[0.07] px-3 py-1 font-secondary text-[12px] text-foreground">
+              {h.nome}
+              {h.nivelMinimo && <span className="text-muted-foreground"> · {rotuloNivel(h.nivelMinimo)}</span>}
+              {h.obrigatoria && <span className="text-accent-text"> · obrigatória</span>}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* o autor */}
       {ehAutor && servico.status === "Aberto" && (

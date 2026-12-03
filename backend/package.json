@@ -12,7 +12,8 @@
     "plataforma:garantir": "tsx scripts/garantir-conta-plataforma.ts",
     "check:creditos": "node scripts/check-creditos.mjs",
     "check:estoque": "node scripts/check-estoque.mjs",
-    "pedidos:pendentes": "tsx scripts/pedidos-pendentes.ts"
+    "pedidos:pendentes": "tsx scripts/pedidos-pendentes.ts",
+    "habilidades:carregar": "tsx scripts/carregar-habilidades.ts"
   },
   "keywords": [],
   "author": "",

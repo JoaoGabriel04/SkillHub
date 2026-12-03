@@ -1,0 +1,1286 @@
+[
+ {
+  "nome": "Matemática básica",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Aritmética",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Álgebra",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Geometria",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Trigonometria",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Estatística básica",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Física",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Química",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Matemática e ciências exatas"
+ },
+ {
+  "nome": "Língua Portuguesa",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Gramática",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Redação",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Interpretação de texto",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Literatura",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "História",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Geografia",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Filosofia",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Sociologia",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Linguagens e humanidades"
+ },
+ {
+  "nome": "Inglês",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Idiomas"
+ },
+ {
+  "nome": "Espanhol",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Idiomas"
+ },
+ {
+  "nome": "Francês",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Idiomas"
+ },
+ {
+  "nome": "Libras",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Idiomas"
+ },
+ {
+  "nome": "Reforço escolar",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Alfabetização",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Acompanhamento escolar",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Preparação para provas",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Preparação para vestibulares",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Preparação para concursos",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Técnicas de estudo",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Orientação acadêmica",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Ensino e acompanhamento"
+ },
+ {
+  "nome": "Informática básica",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Informática e educação digital"
+ },
+ {
+  "nome": "Pacote Microsoft Office",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Informática e educação digital"
+ },
+ {
+  "nome": "Microsoft Word",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Informática e educação digital"
+ },
+ {
+  "nome": "Microsoft Excel",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Informática e educação digital"
+ },
+ {
+  "nome": "Microsoft PowerPoint",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Informática e educação digital"
+ },
+ {
+  "nome": "Google Workspace",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Informática e educação digital"
+ },
+ {
+  "nome": "Educação digital",
+  "tipo": "TECNICA",
+  "categoria": "EDUCACAO",
+  "area": "Informática e educação digital"
+ },
+ {
+  "nome": "HTML",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "CSS",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "JavaScript",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "TypeScript",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "React",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Next.js",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Vue.js",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Angular",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Bootstrap",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Tailwind CSS",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Acessibilidade Web",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Design responsivo",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Web — Front-end"
+ },
+ {
+  "nome": "Node.js",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "Express.js",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "Python",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "Java",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "PHP",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "C#",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "APIs REST",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "Autenticação e autorização",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "Integração de sistemas",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento Back-end"
+ },
+ {
+  "nome": "React Native",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento mobile e desktop"
+ },
+ {
+  "nome": "Flutter",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento mobile e desktop"
+ },
+ {
+  "nome": "Desenvolvimento Android",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento mobile e desktop"
+ },
+ {
+  "nome": "Desenvolvimento iOS",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento mobile e desktop"
+ },
+ {
+  "nome": "Electron",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Desenvolvimento mobile e desktop"
+ },
+ {
+  "nome": "Modelagem de banco de dados",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "SQL",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "MySQL",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "PostgreSQL",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "SQLite",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "MongoDB",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "Redis",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "Administração de banco de dados",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Banco de dados"
+ },
+ {
+  "nome": "Montagem e manutenção de computadores",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Instalação de sistemas operacionais",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Windows",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Linux",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Configuração de redes",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Configuração de roteadores",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Cabeamento de redes",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Suporte técnico",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Virtualização",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Computação em nuvem",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Infraestrutura e redes"
+ },
+ {
+  "nome": "Python para automação",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Dados e automação"
+ },
+ {
+  "nome": "Análise de dados",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Dados e automação"
+ },
+ {
+  "nome": "Excel avançado",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Dados e automação"
+ },
+ {
+  "nome": "Power BI",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Dados e automação"
+ },
+ {
+  "nome": "Visualização de dados",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Dados e automação"
+ },
+ {
+  "nome": "Automação de processos",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Dados e automação"
+ },
+ {
+  "nome": "Web scraping",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Dados e automação"
+ },
+ {
+  "nome": "Segurança da informação",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Segurança e qualidade"
+ },
+ {
+  "nome": "Boas práticas de segurança Web",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Segurança e qualidade"
+ },
+ {
+  "nome": "Testes de software",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Segurança e qualidade"
+ },
+ {
+  "nome": "Testes automatizados",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Segurança e qualidade"
+ },
+ {
+  "nome": "Depuração de aplicações",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Segurança e qualidade"
+ },
+ {
+  "nome": "Controle de versão com Git",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Segurança e qualidade"
+ },
+ {
+  "nome": "Integração e entrega contínuas (CI/CD)",
+  "tipo": "TECNICA",
+  "categoria": "TECNOLOGIA",
+  "area": "Segurança e qualidade"
+ },
+ {
+  "nome": "Design gráfico",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Criação de logotipos",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Identidade visual",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Criação de peças publicitárias",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Diagramação",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Tipografia",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Design editorial",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Adobe Photoshop",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Adobe Illustrator",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "CorelDRAW",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "Canva",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design gráfico"
+ },
+ {
+  "nome": "UI Design",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "UX Design",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Prototipação",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Wireframing",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Design System",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Figma",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Pesquisa com usuários",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Arquitetura da informação",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Acessibilidade em interfaces",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Design de interfaces e experiência"
+ },
+ {
+  "nome": "Edição de vídeo",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "Captação de vídeo",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "Edição de áudio",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "Motion Design",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "Animação 2D",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "Animação 3D",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "Adobe Premiere Pro",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "After Effects",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "DaVinci Resolve",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Audiovisual"
+ },
+ {
+  "nome": "Fotografia",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Fotografia e produção visual"
+ },
+ {
+  "nome": "Edição de fotografias",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Fotografia e produção visual"
+ },
+ {
+  "nome": "Tratamento de imagem",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Fotografia e produção visual"
+ },
+ {
+  "nome": "Fotografia de produtos",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Fotografia e produção visual"
+ },
+ {
+  "nome": "Fotografia de eventos",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Fotografia e produção visual"
+ },
+ {
+  "nome": "Ilustração digital",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Fotografia e produção visual"
+ },
+ {
+  "nome": "Desenho artístico",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Fotografia e produção visual"
+ },
+ {
+  "nome": "Pintura artística",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Arte e produção manual"
+ },
+ {
+  "nome": "Desenho",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Arte e produção manual"
+ },
+ {
+  "nome": "Artesanato",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Arte e produção manual"
+ },
+ {
+  "nome": "Escultura",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Arte e produção manual"
+ },
+ {
+  "nome": "Produção de peças decorativas",
+  "tipo": "TECNICA",
+  "categoria": "DESIGN_ARTE",
+  "area": "Arte e produção manual"
+ },
+ {
+  "nome": "Instalações elétricas residenciais",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Elétrica"
+ },
+ {
+  "nome": "Manutenção elétrica",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Elétrica"
+ },
+ {
+  "nome": "Instalação de tomadas e interruptores",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Elétrica"
+ },
+ {
+  "nome": "Instalação de luminárias",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Elétrica"
+ },
+ {
+  "nome": "Diagnóstico de falhas elétricas",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Elétrica"
+ },
+ {
+  "nome": "Instalações hidráulicas",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Hidráulica"
+ },
+ {
+  "nome": "Manutenção hidráulica",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Hidráulica"
+ },
+ {
+  "nome": "Reparo de vazamentos",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Hidráulica"
+ },
+ {
+  "nome": "Instalação de torneiras",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Hidráulica"
+ },
+ {
+  "nome": "Instalação de chuveiros",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Hidráulica"
+ },
+ {
+  "nome": "Desentupimento",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Hidráulica"
+ },
+ {
+  "nome": "Pintura residencial",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Pintura comercial",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Alvenaria",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Reboco",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Assentamento de pisos",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Assentamento de revestimentos",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Gesso e drywall",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Instalação de portas",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Instalação de janelas",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Construção e acabamento"
+ },
+ {
+  "nome": "Marcenaria",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Madeira e móveis"
+ },
+ {
+  "nome": "Montagem de móveis",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Madeira e móveis"
+ },
+ {
+  "nome": "Reparação de móveis",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Madeira e móveis"
+ },
+ {
+  "nome": "Instalação de prateleiras",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Madeira e móveis"
+ },
+ {
+  "nome": "Restauração de móveis",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Madeira e móveis"
+ },
+ {
+  "nome": "Manutenção de computadores",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Equipamentos e manutenção"
+ },
+ {
+  "nome": "Manutenção de notebooks",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Equipamentos e manutenção"
+ },
+ {
+  "nome": "Manutenção de impressoras",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Equipamentos e manutenção"
+ },
+ {
+  "nome": "Instalação de softwares",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Equipamentos e manutenção"
+ },
+ {
+  "nome": "Manutenção de eletrodomésticos",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Equipamentos e manutenção"
+ },
+ {
+  "nome": "Refrigeração e ar-condicionado",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Equipamentos e manutenção"
+ },
+ {
+  "nome": "Jardinagem",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Serviços gerais"
+ },
+ {
+  "nome": "Limpeza residencial",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Serviços gerais"
+ },
+ {
+  "nome": "Limpeza comercial",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Serviços gerais"
+ },
+ {
+  "nome": "Pequenos reparos domésticos",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Serviços gerais"
+ },
+ {
+  "nome": "Montagem e desmontagem",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Serviços gerais"
+ },
+ {
+  "nome": "Instalação de suportes e acessórios",
+  "tipo": "TECNICA",
+  "categoria": "REPAROS",
+  "area": "Serviços gerais"
+ },
+ {
+  "nome": "Comunicação verbal",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Comunicação"
+ },
+ {
+  "nome": "Comunicação escrita",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Comunicação"
+ },
+ {
+  "nome": "Escuta ativa",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Comunicação"
+ },
+ {
+  "nome": "Clareza na comunicação",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Comunicação"
+ },
+ {
+  "nome": "Atendimento ao cliente",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Comunicação"
+ },
+ {
+  "nome": "Apresentação de ideias",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Comunicação"
+ },
+ {
+  "nome": "Trabalho em equipe",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Colaboração e relacionamento"
+ },
+ {
+  "nome": "Colaboração",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Colaboração e relacionamento"
+ },
+ {
+  "nome": "Empatia",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Colaboração e relacionamento"
+ },
+ {
+  "nome": "Resolução de conflitos",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Colaboração e relacionamento"
+ },
+ {
+  "nome": "Relacionamento interpessoal",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Colaboração e relacionamento"
+ },
+ {
+  "nome": "Respeito à diversidade",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Colaboração e relacionamento"
+ },
+ {
+  "nome": "Organização",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Organização e responsabilidade"
+ },
+ {
+  "nome": "Gestão do tempo",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Organização e responsabilidade"
+ },
+ {
+  "nome": "Pontualidade",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Organização e responsabilidade"
+ },
+ {
+  "nome": "Planejamento",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Organização e responsabilidade"
+ },
+ {
+  "nome": "Comprometimento",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Organização e responsabilidade"
+ },
+ {
+  "nome": "Atenção aos detalhes",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Organização e responsabilidade"
+ },
+ {
+  "nome": "Responsabilidade",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Organização e responsabilidade"
+ },
+ {
+  "nome": "Pensamento crítico",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Pensamento e resolução de problemas"
+ },
+ {
+  "nome": "Resolução de problemas",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Pensamento e resolução de problemas"
+ },
+ {
+  "nome": "Raciocínio lógico",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Pensamento e resolução de problemas"
+ },
+ {
+  "nome": "Capacidade analítica",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Pensamento e resolução de problemas"
+ },
+ {
+  "nome": "Tomada de decisão",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Pensamento e resolução de problemas"
+ },
+ {
+  "nome": "Adaptabilidade",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Pensamento e resolução de problemas"
+ },
+ {
+  "nome": "Criatividade",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Criatividade e iniciativa"
+ },
+ {
+  "nome": "Inovação",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Criatividade e iniciativa"
+ },
+ {
+  "nome": "Proatividade",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Criatividade e iniciativa"
+ },
+ {
+  "nome": "Autonomia",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Criatividade e iniciativa"
+ },
+ {
+  "nome": "Iniciativa",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Criatividade e iniciativa"
+ },
+ {
+  "nome": "Aprendizagem contínua",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Criatividade e iniciativa"
+ },
+ {
+  "nome": "Liderança",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Liderança e gestão"
+ },
+ {
+  "nome": "Gestão de equipes",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Liderança e gestão"
+ },
+ {
+  "nome": "Delegação de tarefas",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Liderança e gestão"
+ },
+ {
+  "nome": "Mediação de conflitos",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Liderança e gestão"
+ },
+ {
+  "nome": "Orientação de pessoas",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Liderança e gestão"
+ },
+ {
+  "nome": "Ética profissional",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Ética e postura profissional"
+ },
+ {
+  "nome": "Sigilo profissional",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Ética e postura profissional"
+ },
+ {
+  "nome": "Flexibilidade",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Ética e postura profissional"
+ },
+ {
+  "nome": "Resiliência",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Ética e postura profissional"
+ },
+ {
+  "nome": "Postura profissional",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Ética e postura profissional"
+ },
+ {
+  "nome": "Foco em resultados",
+  "tipo": "COMPORTAMENTAL",
+  "categoria": null,
+  "area": "Ética e postura profissional"
+ }
+]

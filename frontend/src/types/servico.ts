@@ -8,6 +8,14 @@ export type CategoriaServico = (typeof CATEGORIAS_SERVICO)[number];
 
 export type StatusServico = "Aberto" | "Em andamento" | "Concluído" | "Cancelado";
 
+export type HabilidadeDoPedido = {
+  id: string;
+  nome: string;
+  tipo: "TECNICA" | "COMPORTAMENTAL";
+  obrigatoria: boolean;
+  nivelMinimo: number | null;
+};
+
 export type Servico = {
   id: string;
   titulo: string;
@@ -23,6 +31,7 @@ export type Servico = {
   aceitoEm: string | null; // ISO
   concluidoEm: string | null; // ISO
   createdAt: string; // ISO
+  habilidades?: HabilidadeDoPedido[]; // Fase 21A
   candidaturasPendentes?: number; // só em /servicos/meus
   avaliacaoPendente?: boolean; // Fase 17D, só em /servicos/meus e /candidaturas/minhas: concluído e você ainda não avaliou
 };

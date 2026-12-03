@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { BuscaHabilidades } from "@/components/app/busca-habilidades";
 import { DialogField, ProfileDialog } from "@/components/app/perfil/profile-dialog";
 import { getApiErrorMessage } from "@/lib/api";
+import { MAXIMO_NO_PEDIDO, NIVEIS } from "@/lib/habilidades";
 import { atualizarServico, criarServico, revalidarServicos } from "@/lib/servicos";
 import { fieldErrors } from "@/lib/validation/auth";
 import { novoServicoSchema } from "@/lib/validation/servico";
@@ -36,6 +38,10 @@ export function PublicarServicoDialog({ open, onOpenChange, servico }: Props) {
     remuneracao: servico?.remuneracao?.toString() ?? "",
     prazo: paraCampoData(servico?.prazo ?? null),
   });
+  // Fase 21A: opcionais; o pedido sem habilidades continua válido
+  const [habilidades, setHabilidades] = useState(servico?.habilidades ?? []);
+  const mudarHabilidade = (id: string, dados: { obrigatoria?: boolean; nivelMinimo?: number | null }) =>
+    setHabilidades((l) => l.map((h) => (h.id === id ? { ...h, ...dados } : h)));
   const [erros, setErros] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -50,13 +56,17 @@ export function PublicarServicoDialog({ open, onOpenChange, servico }: Props) {
     setErros({});
     setError(null);
     setSaving(true);
+    const dados = {
+      ...parsed.data,
+      habilidades: habilidades.map((h) => ({ habilidadeId: h.id, obrigatoria: h.obrigatoria, nivelMinimo: h.nivelMinimo })),
+    };
     try {
       if (servico) {
-        await atualizarServico(servico.id, parsed.data);
+        await atualizarServico(servico.id, dados);
         await revalidarServicos();
         toast.success("Pedido atualizado");
       } else {
-        await criarServico(parsed.data);
+        await criarServico(dados);
         await revalidarServicos();
         toast.success("Pedido publicado", { description: "Ele já aparece em Serviços, na linha Seus pedidos." });
       }
@@ -103,6 +113,53 @@ export function PublicarServicoDialog({ open, onOpenChange, servico }: Props) {
           </select>
           <Erro>{erros.categoria}</Erro>
         </label>
+        <div>
+          <BuscaHabilidades
+            rotulo={`Habilidades necessárias (opcional, até ${MAXIMO_NO_PEDIDO})`}
+            categoria={form.categoria as Servico["categoria"] | ""}
+            escolhidas={habilidades.map((h) => h.id)}
+            cheio={habilidades.length >= MAXIMO_NO_PEDIDO}
+            onEscolher={(h) => setHabilidades((l) => [...l, { id: h.id, nome: h.nome, tipo: h.tipo, obrigatoria: false, nivelMinimo: null }])}
+          />
+          {habilidades.length > 0 && (
+            <ul className="mt-3 flex flex-col gap-2">
+              {habilidades.map((h) => (
+                <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                  <span className="min-w-0 flex-1 truncate text-foreground">{h.nome}</span>
+                  {/* comportamental é sempre desejável (catálogo, Seção 9) */}
+                  {h.tipo === "TECNICA" && (
+                    <label className="flex items-center gap-1.5 text-foreground-secondary">
+                      <input type="checkbox" checked={h.obrigatoria} onChange={(e) => mudarHabilidade(h.id, { obrigatoria: e.target.checked })} />
+                      Obrigatória
+                    </label>
+                  )}
+                  <select
+                    aria-label={`Nível mínimo em ${h.nome}`}
+                    value={h.nivelMinimo ?? ""}
+                    onChange={(e) => mudarHabilidade(h.id, { nivelMinimo: e.target.value ? Number(e.target.value) : null })}
+                    className="cursor-pointer border-b border-field bg-transparent pb-0.5 text-foreground outline-none"
+                  >
+                    <option value="" className="bg-background">
+                      Qualquer nível
+                    </option>
+                    {NIVEIS.map((rotulo, i) => (
+                      <option key={rotulo} value={i + 1} className="bg-background">
+                        {rotulo}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setHabilidades((l) => l.filter((x) => x.id !== h.id))}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    Remover
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <DialogField label="Remuneração (créditos)" placeholder="A combinar" inputMode="numeric" {...campo("remuneracao")} />

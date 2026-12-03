@@ -9,7 +9,12 @@ export const comAutor = {
   autor: { select: AUTOR_RESUMO_SELECT },
   colaborador: { select: AUTOR_RESUMO_SELECT },
   candidaturas: { where: { status: "ACEITA" }, select: { valorProposto: true }, take: 1 },
-} as const;
+  // Fase 21A: habilidades pedidas, as obrigatórias primeiro
+  habilidades: {
+    select: { habilidadeId: true, obrigatoria: true, nivelMinimo: true, habilidade: { select: { nome: true, tipo: true } } },
+    orderBy: [{ obrigatoria: "desc" }, { habilidade: { nome: "asc" } }],
+  },
+} satisfies Prisma.ServicoInclude;
 const ORDEM = [{ createdAt: "desc" }, { id: "desc" }] as const satisfies Prisma.ServicoOrderByWithRelationInput[];
 
 export type ServicoComAutor = Prisma.ServicoGetPayload<{ include: typeof comAutor }>;

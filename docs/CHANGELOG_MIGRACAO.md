@@ -9,6 +9,30 @@
 
 ---
 
+## Fase 21A: habilidades padronizadas
+
+**Data:** 2026-12-03
+**Status:** Commitada na `main` local, sem push
+**Plano:** `docs/planos/PLANO_21A.md`, aprovado com D1 a D5
+
+### O que mudou
+
+- **Tabelas:** `Habilidade` (214 itens do catálogo, 4 categorias técnicas e as comportamentais), `HabilidadeSinonimo`, `PerfilHabilidade` (nível 1 a 4, anos opcionais, `AUTODECLARADA`) e `PedidoHabilidade` (obrigatória, nível mínimo). Os nomes diferem do plano para não colidir com tabelas vazias de uma migration descartada que ainda estão no banco de desenvolvimento.
+- **Carga:** `npm run habilidades:carregar`, idempotente (o `e2e/run.sh` chama).
+- **API:** `GET /habilidades` (nome ou sinônimo), `GET/PUT /user/habilidades` (só Colaborador, até 20), `habilidades` ao publicar e editar pedido (até 8; comportamental nunca obrigatória).
+- **Telas:** seção "Habilidades" no Perfil, busca no publicar pedido, etiquetas no detalhe.
+
+### Verificação
+
+- tsc, eslint e checks passaram. E2E: 408 de 409; a falha era a expectativa antiga dos títulos do Perfil, atualizada para incluir "Habilidades".
+
+### Pendências
+
+- Qualificações e certificados, sugestão de habilidade nova com revisão, e verificação documentada ou validada (dependem de um papel de administrador).
+- Descrição curta por habilidade (o catálogo de origem não traz).
+
+---
+
 ## Fase 21B: registro das recomendações
 
 **Data:** 2026-12-02
