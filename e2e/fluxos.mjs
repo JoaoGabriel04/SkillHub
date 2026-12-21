@@ -125,6 +125,12 @@ await page.getByPlaceholder("Senha", { exact: true }).fill("senha123");
 await page.getByPlaceholder("Confirmar senha").fill("senha123");
 await page.getByRole("button", { name: "Criar conta" }).click();
 ok("e-mails diferentes bloqueados no front", (await errTexts()).includes("Os e-mails não coincidem"));
+// piloto só para maiores de 18: quem tem 17 anos é barrado na tela, antes de chamar a API
+const nascimentoHá = (anos, dias = 0) => { const h = new Date(); return new Date(Date.UTC(h.getUTCFullYear() - anos, h.getUTCMonth(), h.getUTCDate() + dias)).toISOString().slice(0, 10); };
+await page.getByLabel("Data de nascimento").fill(nascimentoHá(17));
+await page.getByRole("button", { name: "Criar conta" }).click();
+ok("cadastro: menor de 18 anos bloqueado na tela", (await errTexts()).includes("É preciso ter 18 anos ou mais para se cadastrar"), (await errTexts()).join(" / "));
+await page.getByLabel("Data de nascimento").fill("1999-05-10");
 await page.getByPlaceholder("Confirmar email").fill("e2e.cliente@example.com");
 await page.screenshot({ path: `${OUT}/cadastro_preenchido.png`, fullPage: true });
 await page.getByRole("button", { name: "Criar conta" }).click();
@@ -2548,6 +2554,25 @@ await pIndic.getByRole("heading", { name: "Acesso restrito" }).waitFor({ timeout
 ok("indicadores (tela): sem acesso, /indicadores mostra Acesso restrito e nenhum número", await pIndic.getByRole("heading", { name: "Acesso restrito" }).isVisible() &&
   (await pIndic.getByRole("progressbar").count()) === 0);
 await ctxIndic.close();
+
+// idade mínima de 18 anos no cadastro (a API barra mesmo se a tela for contornada)
+const cadastroIdade = (nome, dataNascimento, cpf, perfil = "cliente") => {
+  const email = `e2e.idade.${nome}@example.com`;
+  return chamar("POST", `/auth/register/${perfil}`, null, {
+    fullName: `Idade ${nome} E2E`, phone: "11987654321", cpf, dataNascimento, genero: "Outro",
+    cep: "01310-100", rua: "Rua Teste", numero: "1", bairro: "Centro", cidade: "São Paulo", estado: "SP",
+    email, confirmEmail: email, password: "senha123", confirmPassword: "senha123",
+  });
+};
+const menor17 = await cadastroIdade("menor17", nascimentoHá(17), "900.000.030-01");
+ok("idade: a API recusa quem tem 17 anos (400, com a mensagem)", menor17.status === 400 && JSON.stringify(menor17.corpo).includes("18 anos"), `${menor17.status} ${JSON.stringify(menor17.corpo).slice(0, 200)}`);
+const faz18Amanha = await cadastroIdade("amanha", nascimentoHá(18, 1), "900.000.030-02");
+ok("idade: a API recusa quem só faz 18 anos amanhã", faz18Amanha.status === 400, `${faz18Amanha.status}`);
+const faz18Hoje = await cadastroIdade("hoje", nascimentoHá(18), "900.000.030-03");
+ok("idade: a API aceita quem faz 18 anos hoje", faz18Hoje.status === 201, `${faz18Hoje.status} ${JSON.stringify(faz18Hoje.corpo).slice(0, 200)}`);
+const colabMenor = await cadastroIdade("colabmenor", nascimentoHá(16), "900.000.030-04", "colaborador");
+ok("idade: o cadastro de Colaborador também recusa menor de 18", colabMenor.status === 400, `${colabMenor.status}`);
+ok("idade: nenhuma conta de menor foi criada", sql(`select count(*) from "User" where email in ('e2e.idade.menor17@example.com','e2e.idade.amanha@example.com','e2e.idade.colabmenor@example.com')`).trim() === "0");
 
 ok("sem erros de JavaScript na página", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();

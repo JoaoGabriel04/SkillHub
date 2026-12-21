@@ -12,6 +12,15 @@ export const UFS = [
   "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ] as const;
 
+// Piloto só para maiores de 18 anos. O campo de data entrega "AAAA-MM-DD", que compara certo como texto.
+const IDADE_MINIMA = 18;
+function temIdadeMinima(nascimento: string): boolean {
+  const hoje = new Date();
+  const dois = (n: number) => String(n).padStart(2, "0");
+  const limite = `${hoje.getFullYear() - IDADE_MINIMA}-${dois(hoje.getMonth() + 1)}-${dois(hoje.getDate())}`;
+  return nascimento <= limite;
+}
+
 export const loginSchema = z.object({
   email: z.email("E-mail inválido"),
   password: z.string().min(1, "Informe a senha"),
@@ -42,7 +51,7 @@ const endereco = {
 export const pessoaFisicaSchema = z.object({
   fullName: z.string().min(3, "Informe o nome completo"),
   cpf: z.string().regex(cpfRegex, "CPF inválido"),
-  dataNascimento: z.string().min(1, "Informe a data de nascimento"),
+  dataNascimento: z.string().min(1, "Informe a data de nascimento").refine(temIdadeMinima, `É preciso ter ${IDADE_MINIMA} anos ou mais para se cadastrar`),
   genero: z.enum(GENEROS, "Selecione o gênero"),
   ...endereco,
 });

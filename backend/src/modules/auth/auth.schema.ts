@@ -15,11 +15,20 @@ export const enderecoFields = {
   estado: z.string().length(2, "UF deve ter 2 letras"),
 };
 
+// Piloto só para maiores de 18 anos (decisão de 09/12/2026). A data vem como "AAAA-MM-DD" (UTC); a pessoa faz 18 anos no dia do aniversário.
+export const IDADE_MINIMA = 18;
+export const MENSAGEM_IDADE = `É preciso ter ${IDADE_MINIMA} anos ou mais para se cadastrar`;
+export function temIdadeMinima(nascimento: Date, hoje: Date = new Date()): boolean {
+  const aniversario = Date.UTC(nascimento.getUTCFullYear() + IDADE_MINIMA, nascimento.getUTCMonth(), nascimento.getUTCDate());
+  return hoje.getTime() >= aniversario;
+}
+const dataNascimento = z.coerce.date().refine((d) => temIdadeMinima(d), MENSAGEM_IDADE);
+
 export const registerSchema = z.object({
   fullName: z.string().min(3, "Nome completo obrigatório"),
   phone: z.string().min(10, "Telefone inválido"),
   cpf: z.string().regex(cpfRegex, "CPF deve estar no formato 000.000.000-00"),
-  dataNascimento: z.coerce.date(),
+  dataNascimento,
   genero: z.enum(["Masculino", "Feminino", "Outro", "Prefiro não informar"]),
   ...enderecoFields,
   email: z.string().email(),
@@ -70,7 +79,7 @@ const pessoaFisicaFields = {
   fullName: z.string().min(3, "Nome completo obrigatório"),
   phone: z.string().min(10, "Telefone inválido"),
   cpf: z.string().regex(cpfRegex, "CPF deve estar no formato 000.000.000-00"),
-  dataNascimento: z.coerce.date(),
+  dataNascimento,
   genero: z.enum(["Masculino", "Feminino", "Outro", "Prefiro não informar"]),
   ...enderecoFields,
 };
